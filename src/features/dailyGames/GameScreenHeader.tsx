@@ -1,7 +1,7 @@
 import { ArrowLeft } from "lucide-react-native";
 import { Pressable, StyleSheet, View } from "react-native";
 import { AppText } from "@/components/AppText";
-import { colors } from "@/theme";
+import { colors, radii } from "@/theme";
 
 export function GameScreenHeader({ title, onBack }: { title: string; onBack(): void }) {
   return (
@@ -10,7 +10,7 @@ export function GameScreenHeader({ title, onBack }: { title: string; onBack(): v
         accessibilityRole="button"
         accessibilityLabel="Quay lại Trò chơi"
         onPress={onBack}
-        style={styles.back}
+        style={({ pressed }) => [styles.back, pressed && styles.pressed]}
       >
         <ArrowLeft size={28} color={colors.primary} />
       </Pressable>
@@ -22,6 +22,16 @@ export function GameScreenHeader({ title, onBack }: { title: string; onBack(): v
 }
 const styles = StyleSheet.create({
   header: { flexDirection: "row", alignItems: "center", gap: 8 },
-  back: { minWidth: 56, minHeight: 56, alignItems: "center", justifyContent: "center" },
+  back: {
+    minWidth: 56,
+    minHeight: 56,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.surfaceAlt,
+    borderRadius: radii.md,
+    borderWidth: 1,
+    borderColor: colors.border
+  },
+  pressed: { backgroundColor: colors.primarySoft },
   title: { flex: 1 }
 });

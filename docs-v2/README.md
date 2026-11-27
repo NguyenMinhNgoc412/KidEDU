@@ -1,5 +1,11 @@
 # KidEDU Documentation v2
 
+Recognition feedback: [C52 — two-sided fireworks and gentle shake](./delivery/tasks/C52-recognition-fireworks-and-gentle-shake.md), per owner request; short/silent, with static sensory fallback and unchanged progress authority.
+
+Game UI/UX: [C51 — hub and session polish](./delivery/tasks/C51-game-ui-ux-polish.md), with a three-game overview, session position and clearer memory-card states. Presentation only; C50 access/quota/reward boundaries remain unchanged.
+
+Production delivery foundation: [B04 — manifest verification boundary](./delivery/tasks/B04-manifest-verification-boundary.md). Candidate contract and verify-before-parse helper implemented; native crypto, activation, encrypted download/install and production cutover remain required.
+
 C50 tải sẵn hình của phiên trước khi mở board, dùng chung nguồn local cho SVG/ảnh. Web smoke kiểm tra không có dữ liệu ảnh tải thêm giữa các vòng. Xem [C50 mục 26](./delivery/tasks/C50-four-tabs-daily-games-freemium-ai.md#26-bundled-game-artwork-readiness--2026-11-09); đây là corpus test local, chưa phải production pack activation.
 
 Drag C50 đã sửa nhận ô theo tâm hình thay vì ngón tay, đo vị trí trước translation và chặn callback cũ. Native gesture regression tại `DragPiece.native.test.tsx`; browser có `KIDEDU_DRAG_OFFCENTER=1` kiểm cầm lệch hai trục. Xem [C50 mục 25](./delivery/tasks/C50-four-tabs-daily-games-freemium-ai.md#25-picture-centered-drop-acceptance--2026-11-09).

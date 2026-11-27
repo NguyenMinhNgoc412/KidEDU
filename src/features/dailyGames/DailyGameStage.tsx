@@ -12,6 +12,7 @@ import { colors, radii } from "@/theme";
 import { dailyGamePhase, type DailyGameAction } from "./sessionEngine";
 import { memoryCardSize } from "./boardLayout";
 import { ListenChoices } from "./ListenChoices";
+import { GameJourney } from "./GameJourney";
 
 export function DailyGameStage({
   plan,
@@ -35,7 +36,9 @@ export function DailyGameStage({
   const [measuredWidth, setBoardWidth] = useState(0);
   const boardWidth = measuredWidth || Math.min(window.width - 60, 840);
   const height = availableHeight ?? window.height - 180;
-  const boardHeight = Math.max(140, height - 100 * window.fontScale);
+  const showJourney = height >= 380 && window.fontScale <= 1.3;
+  const journeyHeight = showJourney ? 56 : 0;
+  const boardHeight = Math.max(140, height - 100 * window.fontScale - journeyHeight);
   const memoryLayout = memoryCardSize(boardWidth, boardHeight);
   const memoryTileWidth = memoryLayout.size;
   const verticalShadow = height >= 380;
@@ -45,7 +48,7 @@ export function DailyGameStage({
       Math.min(
         180,
         (boardWidth - (verticalShadow ? 16 : 32)) / (verticalShadow ? 2 : 3),
-        (height - 110 * window.fontScale) / (verticalShadow ? 3 : 2)
+        (height - 110 * window.fontScale - journeyHeight) / (verticalShadow ? 3 : 2)
       )
     )
   );
@@ -112,6 +115,7 @@ export function DailyGameStage({
     };
     return (
       <View style={styles.section} onLayout={measure}>
+        {showJourney ? <GameJourney active={0} /> : null}
         <AppText variant="cardTitle">Tìm bóng của hình</AppText>
         <AppText color="muted">
           Màn {checkpoint.shadowScreenIndex + 1}/{plan.shadowScreens.length}
@@ -146,6 +150,7 @@ export function DailyGameStage({
     );
     return (
       <View style={styles.section} onLayout={measure}>
+        {showJourney ? <GameJourney active={1} /> : null}
         <AppText variant="cardTitle">Nghe rồi chọn hình</AppText>
         <AppText color="muted">
           Lượt {checkpoint.listenRoundIndex + 1}/{plan.listenRounds.length}
@@ -170,6 +175,7 @@ export function DailyGameStage({
   if (phase === "memory")
     return (
       <View style={styles.section} onLayout={measure}>
+        {showJourney ? <GameJourney active={2} /> : null}
         <AppText variant="cardTitle">Lật thẻ tìm đôi</AppText>
         <AppText color="muted">Đã tìm {checkpoint.memoryMatchedTargetIds.length}/5 cặp</AppText>
         <View
@@ -192,6 +198,8 @@ export function DailyGameStage({
                 testID={`daily-card-${card.id}`}
                 style={[
                   styles.tile,
+                  visible && styles.openTile,
+                  matched && styles.matchedTile,
                   { width: memoryTileWidth, height: memoryTileWidth, minHeight: 56 }
                 ]}
                 disabled={paused || matched || checkpoint.memoryOpenCardIds.length === 2}
@@ -221,8 +229,20 @@ export function DailyGameStage({
   return <AppText variant="cardTitle">Mình đã hoàn thành cả ba trò!</AppText>;
 }
 const styles = StyleSheet.create({
-  section: { gap: 10 },
-  check: { position: "absolute", top: 2, right: 6 },
+  section: { gap: 8 },
+  openTile: { backgroundColor: colors.surfaceLowest },
+  matchedTile: { borderColor: colors.primary, backgroundColor: colors.successSoft },
+  check: {
+    position: "absolute",
+    top: 4,
+    right: 4,
+    backgroundColor: colors.primarySoft,
+    borderRadius: radii.full,
+    width: 24,
+    height: 24,
+    alignItems: "center",
+    justifyContent: "center"
+  },
   grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 8 },
   tile: {
     width: 80,

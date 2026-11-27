@@ -8,6 +8,7 @@ import { WordSprite, Check, Star, RotateCcw } from "@/features/practice/WordGame
 import { colors, radii } from "@/theme";
 
 import { listenFeedbackMs } from "./useFeedbackWindow";
+import { SideFireworks } from "./SideFireworks";
 
 /** Cosmetic feedback only. The authored action is committed immediately by the caller. */
 export function ListenChoices({
@@ -30,23 +31,28 @@ export function ListenChoices({
   const locked = useRef(false);
   const [reduced, setReduced] = useState(true);
   const scale = useRef(new Animated.Value(1)).current;
-  const opacity = useRef(new Animated.Value(1)).current;
+  const shake = useRef(new Animated.Value(0)).current;
+  const fireworks = useRef(new Animated.Value(0)).current;
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
     if (settings.data?.reinforcementEnabled === false) {
       scale.stopAnimation();
-      opacity.stopAnimation();
+      shake.stopAnimation();
+      fireworks.stopAnimation();
       scale.setValue(1);
-      opacity.setValue(1);
+      shake.setValue(0);
+      fireworks.setValue(0);
     }
-  }, [settings.data?.reinforcementEnabled, scale, opacity]);
+  }, [settings.data?.reinforcementEnabled, scale, shake, fireworks]);
   const clear = () => {
     if (timer.current) clearTimeout(timer.current);
     timer.current = null;
     scale.stopAnimation();
-    opacity.stopAnimation();
+    shake.stopAnimation();
+    fireworks.stopAnimation();
     scale.setValue(1);
-    opacity.setValue(1);
+    shake.setValue(0);
+    fireworks.setValue(0);
   };
   useEffect(() => {
     let alive = true;
@@ -60,9 +66,11 @@ export function ListenChoices({
       setReduced(value);
       if (value) {
         scale.stopAnimation();
-        opacity.stopAnimation();
+        shake.stopAnimation();
+        fireworks.stopAnimation();
         scale.setValue(1);
-        opacity.setValue(1);
+        shake.setValue(0);
+        fireworks.setValue(0);
       }
     });
     const state = AppState.addEventListener("change", (value) => {
@@ -78,7 +86,7 @@ export function ListenChoices({
       motion.remove();
       state.remove();
     };
-  }, [scale, opacity]);
+  }, [scale, shake, fireworks]);
   function choose(id: string) {
     if (
       disabled ||
@@ -92,32 +100,38 @@ export function ListenChoices({
     setChoice({ id, correct });
     AccessibilityInfo.announceForAccessibility(correct ? "Đúng rồi!" : "Mình thử lại nhé.");
     if (!reduced && settings.data?.reinforcementEnabled) {
-      Animated.sequence([
+      if (correct) {
+        fireworks.setValue(0);
         Animated.parallel([
-          Animated.timing(scale, {
-            toValue: correct ? 1.04 : 1,
-            duration: 180,
+          Animated.timing(fireworks, {
+            toValue: 1,
+            duration: 800,
             useNativeDriver: Platform.OS !== "web"
           }),
-          Animated.timing(opacity, {
-            toValue: correct ? 1 : 0.72,
-            duration: 180,
-            useNativeDriver: Platform.OS !== "web"
-          })
-        ]),
-        Animated.parallel([
-          Animated.timing(scale, {
-            toValue: 1,
-            duration: 260,
-            useNativeDriver: Platform.OS !== "web"
-          }),
-          Animated.timing(opacity, {
-            toValue: 1,
-            duration: 260,
-            useNativeDriver: Platform.OS !== "web"
-          })
-        ])
-      ]).start();
+          Animated.sequence([
+            Animated.timing(scale, {
+              toValue: 1.04,
+              duration: 180,
+              useNativeDriver: Platform.OS !== "web"
+            }),
+            Animated.timing(scale, {
+              toValue: 1,
+              duration: 260,
+              useNativeDriver: Platform.OS !== "web"
+            })
+          ])
+        ]).start();
+      } else {
+        Animated.sequence(
+          [4, -4, 3, -3, 0].map((toValue) =>
+            Animated.timing(shake, {
+              toValue,
+              duration: 55,
+              useNativeDriver: Platform.OS !== "web"
+            })
+          )
+        ).start();
+      }
     }
     onChoose(id);
     if (!correct)
@@ -134,7 +148,7 @@ export function ListenChoices({
         return (
           <Animated.View
             key={piece.id}
-            style={selected ? { transform: [{ scale }], opacity } : undefined}
+            style={selected ? { transform: [{ scale }, { translateX: shake }] } : undefined}
           >
             <GameControl
               preserveAppearance
@@ -170,6 +184,9 @@ export function ListenChoices({
           </Animated.View>
         );
       })}
+      {choice?.correct && !reduced && settings.data?.reinforcementEnabled ? (
+        <SideFireworks progress={fireworks} />
+      ) : null}
     </View>
   );
 }

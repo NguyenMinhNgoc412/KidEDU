@@ -1,4 +1,6 @@
 import { useCallback, useRef } from "react";
+import { Gift, Shapes, Check } from "lucide-react-native";
+import { StyleSheet, View } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
 import { AppText } from "@/components/AppText";
 import { Card } from "@/components/Card";
@@ -8,6 +10,8 @@ import { ChildTabBar } from "@/components/ChildTabBar";
 import { useDailyGameHub } from "./useDailyGameHub";
 import { localFixtureEnabled } from "@/features/lessonRuntime/fixtureBoundary";
 import { useParentGateStore } from "@/features/parent/parentGate";
+import { colors, radii } from "@/theme";
+import { GameJourney } from "./GameJourney";
 
 export function DailyGamesHubScreen() {
   const hub = useDailyGameHub();
@@ -29,7 +33,20 @@ export function DailyGamesHubScreen() {
     <Screen bottomBar={<ChildTabBar active="games" />}>
       <AppText variant="screenTitle">Trò chơi</AppText>
       <AppText color="muted">Ba trò nhỏ, cùng con khám phá.</AppText>
-      <Card>
+      <Card padding="lg" style={styles.playCard}>
+        <View
+          style={styles.hero}
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+        >
+          <View style={styles.heroHalo}>
+            {completed ? (
+              <Check size={52} color={colors.primary} strokeWidth={2} />
+            ) : (
+              <Shapes size={52} color={colors.primary} strokeWidth={1.6} />
+            )}
+          </View>
+        </View>
         {completed ? (
           <>
             <AppText variant="cardTitle">Mình đã chơi xong hôm nay</AppText>
@@ -63,6 +80,12 @@ export function DailyGamesHubScreen() {
         ) : hub.status?.canStart && localFixtureEnabled() ? (
           <>
             <AppText variant="cardTitle">Cùng chơi ba trò hôm nay</AppText>
+            <AppText color="muted">
+              {hub.status.state === "resumable"
+                ? "Mình tiếp tục từ chỗ đã dừng nhé."
+                : "Tìm bóng, nghe chọn hình rồi lật thẻ tìm đôi."}
+            </AppText>
+            <GameJourney />
             <KidButton
               label={hub.status.state === "resumable" ? "Tiếp tục" : "Vào chơi"}
               onPress={() => router.push("/daily-game")}
@@ -72,6 +95,7 @@ export function DailyGamesHubScreen() {
           <>
             <AppText variant="cardTitle">Chơi thử ba trò</AppText>
             <AppText>Cùng phụ huynh thử tìm bóng, chọn hình và tìm đôi.</AppText>
+            <GameJourney />
             <KidButton
               label="Vào chơi thử"
               onPress={() => {
@@ -103,7 +127,44 @@ export function DailyGamesHubScreen() {
           </>
         )}
       </Card>
-      <KidButton label="Cùng tập nói" variant="secondary" onPress={() => router.replace("/")} />
+      <View style={styles.giftNote}>
+        <View style={styles.giftIcon}>
+          <Gift size={24} color={colors.secondary} />
+        </View>
+        <View style={styles.noteText}>
+          <AppText variant="labelStrong">Một góc quà nhỏ</AppText>
+          <AppText color="muted">
+            {localFixtureEnabled() && !hub.status?.canStart && !completed
+              ? "Bản chơi thử giúp làm quen với ba trò, không nhận quà."
+              : "Chơi xong cả ba trò, con chọn một món quà cho bộ sưu tập."}
+          </AppText>
+        </View>
+      </View>
+      <KidButton label="Cùng tập nói" variant="plain" onPress={() => router.replace("/")} />
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  playCard: { gap: 16 },
+  hero: { alignItems: "center", paddingVertical: 12 },
+  heroHalo: {
+    width: 112,
+    height: 112,
+    borderRadius: radii.xl,
+    backgroundColor: colors.primarySoft,
+    alignItems: "center",
+    justifyContent: "center",
+    transform: [{ rotate: "-6deg" }]
+  },
+  giftNote: { flexDirection: "row", alignItems: "flex-start", gap: 12, padding: 12 },
+  giftIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: radii.md,
+    backgroundColor: colors.secondarySoft,
+    alignItems: "center",
+    justifyContent: "center"
+  },
+  noteText: { flex: 1, gap: 4 }
+});

@@ -28,6 +28,8 @@ Server trả `NO_CHANGE`, `DELTA` hoặc `FULL_RESYNC_REQUIRED` theo từng chan
 
 ## 3. Manifest
 
+Implementation foundation: [B04 manifest verification boundary](../delivery/tasks/B04-manifest-verification-boundary.md) defines a candidate pack-index contract and verify-before-parse helper. It is not yet a production wire format or a completed signed/encrypted delivery pipeline; asset indexing, crypto proof and runtime integration remain open.
+
 Canonical serialized manifest được ký, có schema version, release/generation, pack/asset hash-size-encryption-key ID, dependency, capability tag, min app version và publish timestamp. Client verify signature trước tin bất kỳ URL/hash/dependency nào.
 
 ## 4. Download/install

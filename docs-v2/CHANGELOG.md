@@ -1,5 +1,11 @@
 # Documentation v2 Changelog
 
+## 2026-11-16 — Game UI/UX
+
+- Owner-requested C52 recognition feedback: 800ms two-sided particle fireworks on correct selection, 275ms/4px selected-tile shake on incorrect selection. Reduce Motion/disabled reinforcement stays static; background cancels without replay. Design rule updated for this specific owner amendment; no schema/API/quota/architecture change. See [C52](delivery/tasks/C52-recognition-fireworks-and-gentle-shake.md).
+
+- Owner-requested C51 presentation refinement: clearer hub hierarchy and preview/reward explanation, a noninteractive three-game journey, a visible Back surface and distinct open/matched memory cards. Board sizing reserves journey space and omits it on short screens/large text. No product/architecture/schema/quota change; evidence, limits and rollback at [C51](delivery/tasks/C51-game-ui-ux-polish.md).
+
 ## 2026-11-09 — Local testing và drag acceptance
 
 - Sửa tải ảnh C50: chuẩn bị unique session artwork trước board, concurrency tối đa ba; dùng nguồn local chung cho SVG/Expo Image, web giữ blob URL để tránh Metro tải lại. Identity được kiểm lại sau await; server authorization vẫn độc lập. Full browser flow xác nhận 12 artwork resources và 0 byte tải thêm giữa vòng; regression/giới hạn/migration tại C50 mục 26. Không đổi product/stack/schema hoặc bật production pack.

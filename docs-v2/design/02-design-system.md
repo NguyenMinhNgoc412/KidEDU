@@ -94,7 +94,7 @@ Không dùng uppercase cho câu hướng dẫn. Target từ đơn có thể uppe
 
 C50 bóng khuyết (owner correction 2026-11-07): nguồn và bóng dùng chung contour/crop ở frame tĩnh; silhouette tô đặc `colors.primary` trên `surfaceAlt`, không nét đứt bên trong silhouette hoặc chi tiết cảnh nền. Đích vẫn có khung tương tác và accessible label/state; không dùng bóng chung hoặc icon thay đáp án khi thiếu contour. Các trò nghe/chọn/thẻ và illustration học giữ presentation riêng.
 
-C50 nghe chọn: phản hồi overlay gọn trên tile đã chọn, không đổi chiều cao board. Đúng: border primary, check + “Đúng rồi!”, ngôi sao và scale nhẹ khi cho phép khích lệ/chuyển động. Sai: border secondary, biểu tượng thử lại + “Mình thử lại nhé”, opacity pulse nhẹ; không dấu chấm điểm, màu đỏ phạt hoặc shake. 900ms presentation window, input khóa tránh double tap; Reduce Motion/tắt khích lệ giữ cue tĩnh.
+C50 nghe chọn: phản hồi overlay gọn trên tile đã chọn, không đổi chiều cao board. Đúng: border primary, check + “Đúng rồi!”, ngôi sao và scale nhẹ khi cho phép khích lệ/chuyển động. Owner amendment 2026-11-16: thêm pháo hoa hạt màu bắn từ hai mép board trong 800ms khi đúng; khi sai, ô vừa chọn rung ngang nhẹ tối đa 4px trong 275ms, giữ border secondary, biểu tượng thử lại + “Mình thử lại nhé”. Không dấu chấm điểm hoặc màu đỏ phạt. Giữ 900ms presentation window, input khóa tránh double tap; Reduce Motion/tắt khích lệ giữ cue tĩnh. Background/unmount dừng hiệu ứng, foreground không phát lại. Evidence/rollback tại [C52](../delivery/tasks/C52-recognition-fireworks-and-gentle-shake.md).
 
 - `TodayLessonCard`;
 - `GoalProgressCard`;
@@ -108,6 +108,8 @@ C50 nghe chọn: phản hồi overlay gọn trên tile đã chọn, không đổ
 - `ParentHintSheet`.
 
 ## 7. Child Zone patterns
+
+Game hub/session presentation refinement: [C51](../delivery/tasks/C51-game-ui-ux-polish.md). Reuses Gentle Growth and existing icons; the noninteractive journey represents session position and yields space to the board on short screens/large text.
 
 - Today-first, một CTA chính.
 - Activity chỉ có stimulus, tối đa ba control trực tiếp cần thiết.
