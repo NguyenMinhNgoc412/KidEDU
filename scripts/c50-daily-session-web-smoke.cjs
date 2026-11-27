@@ -154,7 +154,7 @@ async function run() {
       assert.equal((await call(`/children/${child.id}/daily-game/start`, {})).id, remote.id);
     }
     const preparedMutations = mutations;
-    const artworkReadyAt = await page.evaluate(() => performance.now());
+    const artworkReadyAt = await page.evaluate(() => globalThis.performance.now());
     for (let index = 0; index < remote.plan.shadowScreens.length; index++) {
       await page.screenshot({
         path: `artifacts/c50-shadow-round-${index + 1}-${width}.png`,
@@ -300,7 +300,7 @@ async function run() {
       false
     );
     const imageTransfers = await page.evaluate((readyAt) => {
-      const entries = performance
+      const entries = globalThis.performance
         .getEntriesByType("resource")
         .filter((entry) => /word-game-art|illustration-animations/.test(entry.name));
       return {
