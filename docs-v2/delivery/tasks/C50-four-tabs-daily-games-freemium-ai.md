@@ -517,3 +517,7 @@ Implements: `PRD-ACT-002`, `PRD-GAME-002`, `TA-ADR-024`. Phụ thuộc danh mụ
 - Kiểm đủ 636 WAV PCM16 mono 22.050 Hz, dữ liệu khác im lặng trong đoạn phát, thời lượng 0,38–1,62 giây, khoảng nghỉ cuối theo vai trò và 20 tệp tiếng Anh khớp hash. Kiểm media mặc định, typecheck và các ca liên quan đến catalog/daily preparation đạt. Phát âm và độ tự nhiên cần người nghe tiếng Việt rà trước phát hành.
 - Giả lập Android 36 mở bài “Tìm hình cam” từ Trái cây và rau củ và ghi nhận AudioTrack bắt đầu khi bấm phát lại.
 - Không migration. Revert commit khôi phục clip và nhãn trước đó. Giữ nguyên ID bài, ảnh, quyền dữ liệu, ranh giới fixture và SOT.
+
+### Điều chỉnh tốc độ theo phản hồi owner
+
+Tạo lại 636 clip tiếng Việt với tham số kéo dài âm tiết của Piper tăng từ 1,10 lên 1,75. Cả 636 clip có đoạn phát âm dài hơn và tổng thời lượng 2,00 giây, tính cả thời gian chờ cuối. Giữ cụm từ liền mạch và thêm thời gian chờ cuối clip ngắn. Không migration. Revert commit để dùng lại nhịp trước.

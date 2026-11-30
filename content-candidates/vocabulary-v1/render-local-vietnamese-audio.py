@@ -13,7 +13,7 @@ AUDIT = runpy.run_path(str(Path(__file__).with_name("audit-bundled-audio.py")))
 
 
 def render_clip(voice, transcript, final_pause_ms):
-    config = SynthesisConfig(length_scale=1.10, noise_scale=0.22, noise_w_scale=0.30,
+    config = SynthesisConfig(length_scale=1.75, noise_scale=0.22, noise_w_scale=0.30,
                              volume=0.88)
     chunks = list(voice.synthesize(transcript, syn_config=config, include_alignments=False))
     if not chunks:
@@ -32,8 +32,12 @@ def render_clip(voice, transcript, final_pause_ms):
         margin = round(rate * 0.06)
         segments.append(samples[max(0, voiced[0] - margin):voiced[-1] + margin + 1])
         segments.append(gap)
-    segments[-1] = np.zeros(round(rate * final_pause_ms / 1000), dtype=np.int16)
-    return rate, np.concatenate(segments).astype("<i2", copy=False)
+    speech = np.concatenate(segments[:-1])
+    pause = max(round(rate * final_pause_ms / 1000), 2 * rate - len(speech))
+    if len(speech) + pause > 3 * rate:
+        raise ValueError(f"Clip exceeds 3 seconds: {transcript!r}")
+    samples = np.concatenate((speech, np.zeros(pause, dtype=np.int16)))
+    return rate, samples.astype("<i2", copy=False)
 
 
 def main():

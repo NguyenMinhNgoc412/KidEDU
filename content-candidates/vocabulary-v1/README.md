@@ -34,7 +34,7 @@ Chạy `python3 content-candidates/vocabulary-v1/build-audio.py` từ thư mục
 
 ## Rà phát âm audio trong app
 
-636 clip tiếng Việt dùng trong bản local được tạo lại bằng Piper `vi_VN-vais1000-medium`. Script `render-local-vietnamese-audio.py` tạo WAV ra thư mục staging từ model cài riêng ngoài app. Câu ngắn giữ nguyên cụm từ, thêm 360 ms khoảng nghỉ cuối câu lệnh hoặc 240 ms cuối từ mẫu. Nếu có nhiều câu, khoảng nghỉ giữa câu là 280 ms. Mẫu tiếng Anh dùng quy trình riêng.
+636 clip tiếng Việt dùng trong bản local được tạo lại bằng Piper `vi_VN-vais1000-medium`. Script `render-local-vietnamese-audio.py` tạo WAV ra thư mục staging từ model cài riêng ngoài app. Giọng đọc chậm hơn, giữ nguyên cụm từ và tổng thời lượng mỗi clip từ 2 đến 3 giây. Câu lệnh có ít nhất 360 ms nghỉ cuối, từ mẫu có ít nhất 240 ms. Clip ngắn có thêm thời gian chờ ở cuối. Nếu có nhiều câu, khoảng nghỉ giữa câu là 280 ms. Mẫu tiếng Anh dùng quy trình riêng.
 
 Với `piper-tts==1.8.0` và tệp cấu hình `.onnx.json` bên cạnh model, chạy `python content-candidates/vocabulary-v1/render-local-vietnamese-audio.py <model.onnx> <thu-muc-staging>`. Có thể thêm các ID như `topic-03-12 target_vit` để chỉ tạo mẫu cần nghe rà.
 
