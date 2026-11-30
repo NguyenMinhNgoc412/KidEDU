@@ -133,6 +133,10 @@ Reuse Gentle Growth visual/component foundation nhưng không giữ IA/domain ca
 
 ## 8. Verification
 
+Trước khi đánh dấu task hoàn thành hoặc commit, phải kiểm thử trên giả lập Android bên cạnh các kiểm tra phù hợp dưới đây. Với thay đổi ảnh hưởng app, mở bản local và chạy luồng liên quan, đối chiếu kết quả thực tế với tiêu chí chấp nhận. Với task chỉ sửa tài liệu hoặc công cụ nội bộ, mở app và kiểm tra màn hình chính tải được.
+
+Ghi rõ thiết bị giả lập, phiên bản Android, kịch bản và kết quả. Nếu giả lập không chạy được hoặc kịch bản thất bại, ghi rõ blocker và giữ task ở trạng thái chưa hoàn thành cho đến khi kiểm thử đạt.
+
 Chạy kiểm tra theo rủi ro:
 
 - docs: Prettier, link/reference/contradiction scan;
