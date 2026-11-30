@@ -26,3 +26,7 @@ Danh mục lưu 640 mục nguồn thuộc 32 chủ đề. Giữ nguyên cách gh
 Chạy `python3 content-candidates/vocabulary-v1/build-audio.py` từ thư mục gốc với eSpeak NG 1.51 đã cài. Script dùng giọng tiếng Việt `vi`, tốc độ 140, mono PCM WAV. File đã có được kiểm tra thay vì ghi đè. Để thay giọng hoặc câu lệnh, tạo bản ứng viên mới có provenance tương ứng.
 
 Ảnh mới và giọng tổng hợp là dữ liệu kiểm thử local. Trước khi phát hành cần owner duyệt ngữ nghĩa và hình, nghe rà tiếng Việt và xác nhận sẵn sàng theo hoạt động. Hình và câu lệnh đều ở trạng thái ứng viên. Duyệt từng ảnh, phát âm và tình huống trước khi dùng làm nội dung phát hành.
+
+# Rà phát âm audio trong app
+
+Chạy `python content-candidates/vocabulary-v1/audit-bundled-audio.py <đường-dẫn-json>` từ repo để xuất danh sách audio đang đóng gói cho bài nhận biết và trò Nghe chọn hình. Mỗi dòng có đường dẫn WAV, câu cần đọc, vai trò, locale và thời lượng. Kiểm PCM, số kênh và độ dài chỉ xác nhận cấu trúc tệp. Người nghe tiếng Việt vẫn cần duyệt phát âm theo [quy trình media](../../docs-v2/product/06-content-media-production-spec.md).
