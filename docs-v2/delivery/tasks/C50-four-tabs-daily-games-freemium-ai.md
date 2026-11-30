@@ -489,6 +489,7 @@ Dùng [owner input checklist](../07-owner-input-checklist.md) cho thông tin ph�
 - Khôi phục bốn tệp API, migration và integration test còn thiếu trong checkout. Migration chạy thành công trên PostgreSQL local sau khi tạo dump và đọc được catalog của dump. Hai ca tích hợp kiểm quyền paid/trial, family scope, tên trên danh sách, idempotency, optimistic revision, quyền sau expiry và chặn route ở production.
 - Trong Parent Zone local, phụ huynh chọn gia đình để quản lý bản nháp văn bản. Màn sửa giữ revision đang xem khi dữ liệu server thay đổi và giữ nội dung đang nhập nếu gặp xung đột. Việc mở, xuất JSON của bản đã lưu và xóa có xác nhận không phụ thuộc quyền tạo bộ. JSON này là định dạng fixture local.
 - Mobile typecheck, ESLint theo phạm vi và hai ca component native đạt. Có thể hoàn tác UI bằng cách gỡ route và mục menu. Giữ bảng bản nháp và dữ liệu khi rollback ứng dụng. SOT và phạm vi phát hành giữ nguyên.
+- Trên giả lập Android 36, tài khoản local paid tạo bản nháp có một từ, mở lại thấy đúng tên và từ đã lưu, mở bảng chia sẻ Android với một tệp JSON rồi hủy chia sẻ. Sau xác nhận xóa, danh sách trống. Quyền sau expiry được kiểm bằng PostgreSQL integration và component test.
 
 ### P10a — Bài học và phiên trò chơi trên Android
 
