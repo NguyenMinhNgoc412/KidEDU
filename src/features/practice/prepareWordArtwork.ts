@@ -1,5 +1,6 @@
 import { Asset } from "expo-asset";
 import { Image } from "expo-image";
+import { Platform } from "react-native";
 import { illustrationAnimations } from "@/data/illustrationAnimations";
 import { wordGameArtwork } from "./wordGameArtwork";
 import { cacheBundledArtwork } from "./cacheBundledArtwork";
@@ -21,7 +22,12 @@ export async function prepareWordArtwork(pictures: readonly string[]) {
         const artwork = wordGameArtwork[picture] ?? illustrationAnimations[picture];
         if (!artwork) throw new Error("PLAY_VISUAL_UNAVAILABLE");
         const uri = await cacheBundledArtwork(Asset.fromModule(artwork.source));
-        if (!(await Image.prefetch(uri, "memory-disk"))) throw new Error("PLAY_VISUAL_UNAVAILABLE");
+        if (Platform.OS === "android" && uri.startsWith("file://")) {
+          // Android prefetch hands its URL to OkHttp, which accepts only HTTP(S).
+          await Image.loadAsync({ uri });
+        } else if (!(await Image.prefetch(uri, "memory-disk"))) {
+          throw new Error("PLAY_VISUAL_UNAVAILABLE");
+        }
         localSources.set(picture, { uri });
       })
     );

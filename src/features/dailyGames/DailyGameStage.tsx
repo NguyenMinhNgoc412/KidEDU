@@ -161,7 +161,7 @@ export function DailyGameStage({
           Lượt {checkpoint.listenRoundIndex + 1}/{plan.listenRounds.length}
         </AppText>
         {source !== undefined ? (
-          <ListenPrompt key={`audio-${round.id}`} source={source} paused={paused} />
+          <ListenPrompt source={source} paused={paused} />
         ) : onListen ? (
           <KidButton label="Nghe lại" onPress={onListen} disabled={paused} />
         ) : (

@@ -4,9 +4,16 @@ import { useAudioPlayer, useAudioPlayerStatus } from "expo-audio";
 import { KidButton } from "@/components/KidButton";
 
 export function ListenPrompt({ source, paused }: { source: string; paused: boolean }) {
-  const player = useAudioPlayer(source);
+  const player = useAudioPlayer();
   const status = useAudioPlayerStatus(player);
   const attempt = useRef(0);
+
+  useEffect(() => {
+    attempt.current++;
+    player.pause();
+    // The status listener is in place before a cached sample can finish loading.
+    player.replace(source);
+  }, [player, source]);
 
   useEffect(() => {
     const stop = () => {

@@ -489,3 +489,14 @@ Dùng [owner input checklist](../07-owner-input-checklist.md) cho thông tin ph�
 - Khôi phục bốn tệp API, migration và integration test còn thiếu trong checkout. Migration chạy thành công trên PostgreSQL local sau khi tạo dump và đọc được catalog của dump. Hai ca tích hợp kiểm quyền paid/trial, family scope, tên trên danh sách, idempotency, optimistic revision, quyền sau expiry và chặn route ở production.
 - Trong Parent Zone local, phụ huynh chọn gia đình để quản lý bản nháp văn bản. Màn sửa giữ revision đang xem khi dữ liệu server thay đổi và giữ nội dung đang nhập nếu gặp xung đột. Việc mở, xuất JSON của bản đã lưu và xóa có xác nhận không phụ thuộc quyền tạo bộ. JSON này là định dạng fixture local.
 - Mobile typecheck, ESLint theo phạm vi và hai ca component native đạt. Có thể hoàn tác UI bằng cách gỡ route và mục menu. Giữ bảng bản nháp và dữ liệu khi rollback ứng dụng. SOT và phạm vi phát hành giữ nguyên.
+
+### P10a — Bài học và phiên trò chơi trên Android
+
+Implements: `PRD-GAME-001`, `PRD-GAME-002`, `TA-ADR-025`. Phụ thuộc content fixture, cache public bundled artwork và session coordinator đang dùng.
+
+- Giả lập Pixel 6, Android 36, Expo Go SDK 58: đăng nhập bằng tài khoản local, mở bài Tìm hình đỏ và thấy đủ ba ảnh. Android ghi nhận AudioTrack bắt đầu phát khi bấm nút mẫu.
+- Tái hiện việc API trả 201 tạo phiên nhưng UI báo chưa chuẩn bị xong. Expo Image Android đưa URI `file://` vào OkHttp qua `prefetch`. Dùng `loadAsync` để giải mã tệp đã cache trước khi mở lượt, vẫn giữ báo lỗi nếu giải mã thất bại.
+- Ca hồi quy native tái hiện lỗi trước sửa và đạt sau sửa. Trên cùng giả lập, mở lại phiên đã lưu và kéo thành công cả 15 hình qua năm màn Tìm bóng, rồi mở trò nghe.
+- Nút Nghe lại từng bị kẹt sau lượt đầu. Giữ một player cho màn nghe và gắn mẫu của lượt mới sau khi hook đã đăng ký nhận trạng thái. Player dừng khi đổi mẫu hoặc đưa app về nền. Ca component red/green kiểm gắn mẫu và chỉ phát sau thao tác.
+- Giả lập mở lại đúng phiên, đi đủ 12 lượt nghe, ghép năm cặp, chọn Sticker và xác nhận Tên lửa là quà mới trong Bộ sưu tập. Android AudioTrack xác nhận phát ở các lượt sau, gồm mẫu vịt. Kiểm tra thêm typecheck, lint và 15 ca component liên quan đạt.
+- Không đổi API, dữ liệu hoặc migration. Hoàn tác commit chỉ thay đường chuẩn bị ảnh, không ảnh hưởng phiên đã lưu. Không đổi SOT.
