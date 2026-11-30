@@ -8,6 +8,12 @@ import type { LocalActivityAssets } from "@/features/practice/activityMedia";
 const accountId = "11111111-1111-4111-8111-111111111111";
 const childId = "22222222-2222-4222-8222-222222222222";
 
+it("does not repeat hình in instructions for names that already start with hình", () => {
+  expect(sampleLessons.find(({ id }) => id === "fixture_lesson_topic_03_12")?.title).toBe(
+    "Tìm hình tròn"
+  );
+});
+
 it("shows the English word and separate Vietnamese meaning in the local English topic", () => {
   const items = sampleLessons.filter(({ itemId }) => itemId.startsWith("item-topic-32-"));
   expect(items).toHaveLength(20);

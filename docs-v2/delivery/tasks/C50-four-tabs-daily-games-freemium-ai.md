@@ -508,3 +508,12 @@ Implements: `PRD-ACT-002`, `TA-ADR-008` và yêu cầu owner ngày 2026-11-30 ch
 
 - Hai mươi bài giữ ID và hình minh họa. Bài hiển thị từ tiếng Anh, mẫu âm thanh en-US và nghĩa tiếng Việt ngay bên dưới. Dùng Windows Microsoft Zira Desktop cho fixture.
 - Giả lập Android 36 mở bài Hello, hiển thị nghĩa “xin chào” dưới nút và ghi nhận AudioTrack bắt đầu khi phát lại. Kiểm đủ 20 WAV trong danh sách rà audio. Không migration. Revert commit khôi phục WAV và nhãn cũ; Store Release v1.0 tiếp tục theo Product Brief.
+
+## 35. Giọng đọc và nhịp nghỉ tiếng Việt trên local
+
+Implements: `PRD-ACT-002`, `PRD-GAME-002`, `TA-ADR-024`. Phụ thuộc danh mục fixture ở mục 32 và bước rà nguồn theo Content Media Production Specification.
+
+- Thay 620 câu lệnh nhận biết và 16 từ của trò Nghe chọn hình bằng WAV từ Piper `vi_VN-vais1000-medium`. Nhịp đọc giữ từ và cụm từ liền mạch. Câu lệnh có 360 ms im lặng ở cuối và từ nghe chọn có 240 ms. Sửa chín câu và tiêu đề bị lặp từ “hình”.
+- Kiểm đủ 636 WAV PCM16 mono 22.050 Hz, dữ liệu khác im lặng trong đoạn phát, thời lượng 0,38–1,62 giây, khoảng nghỉ cuối theo vai trò và 20 tệp tiếng Anh khớp hash. Kiểm media mặc định, typecheck và các ca liên quan đến catalog/daily preparation đạt. Phát âm và độ tự nhiên cần người nghe tiếng Việt rà trước phát hành.
+- Giả lập Android 36 mở bài “Tìm hình cam” từ Trái cây và rau củ và ghi nhận AudioTrack bắt đầu khi bấm phát lại.
+- Không migration. Revert commit khôi phục clip và nhãn trước đó. Giữ nguyên ID bài, ảnh, quyền dữ liệu, ranh giới fixture và SOT.

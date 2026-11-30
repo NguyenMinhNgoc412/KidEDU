@@ -34,4 +34,10 @@ Chạy `python3 content-candidates/vocabulary-v1/build-audio.py` từ thư mục
 
 ## Rà phát âm audio trong app
 
+636 clip tiếng Việt dùng trong bản local được tạo lại bằng Piper `vi_VN-vais1000-medium`. Script `render-local-vietnamese-audio.py` tạo WAV ra thư mục staging từ model cài riêng ngoài app. Câu ngắn giữ nguyên cụm từ, thêm 360 ms khoảng nghỉ cuối câu lệnh hoặc 240 ms cuối từ mẫu. Nếu có nhiều câu, khoảng nghỉ giữa câu là 280 ms. Mẫu tiếng Anh dùng quy trình riêng.
+
+Với `piper-tts==1.8.0` và tệp cấu hình `.onnx.json` bên cạnh model, chạy `python content-candidates/vocabulary-v1/render-local-vietnamese-audio.py <model.onnx> <thu-muc-staging>`. Có thể thêm các ID như `topic-03-12 target_vit` để chỉ tạo mẫu cần nghe rà.
+
+Nguồn giọng: Rhasspy Piper, VAIS-1000 (CC BY 4.0 cho bộ dữ liệu). Các tệp đã được tái tổng hợp ở nhịp chậm hơn, chỉnh mức đỉnh và thêm khoảng nghỉ. [Model card và nguồn dữ liệu](https://huggingface.co/rhasspy/piper-voices/blob/v1.0.0/vi/vi_VN/vais1000/medium/MODEL_CARD).
+
 Chạy `python content-candidates/vocabulary-v1/audit-bundled-audio.py <đường-dẫn-json>` từ repo để xuất danh sách audio đang đóng gói cho bài nhận biết và trò Nghe chọn hình. Mỗi dòng có đường dẫn WAV, câu cần đọc, vai trò, locale và thời lượng. Kiểm PCM, số kênh và độ dài chỉ xác nhận cấu trúc tệp. Người nghe tiếng Việt vẫn cần duyệt phát âm theo [quy trình media](../../docs-v2/product/06-content-media-production-spec.md).

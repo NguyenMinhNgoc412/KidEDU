@@ -50,7 +50,7 @@ def audit(catalog):
                 transcript = f"Tìm hình {label}."
             else:
                 path = ROOT / fixture["instructionAudio"]
-                transcript = f"Tìm hình {label}."
+                transcript = f"Tìm {label}." if label.startswith("hình ") else f"Tìm hình {label}."
             add(path, "instruction_child", transcript, topic["title"], entry["id"])
 
     for key, text in GAME_WORDS.items():
