@@ -9,9 +9,14 @@ import { ChildTabBar } from "@/components/ChildTabBar";
 import { useLegacyCollection } from "./useLegacyCollection";
 import { StickerAlbum } from "@/features/practice/StickerAlbum";
 import { useDailyGameHub } from "./useDailyGameHub";
-import { RewardArt } from "@/features/practice/RewardArt";
-import { rewardName } from "@/features/practice/rewardCatalog";
-import { LocalDailyPuzzle, LocalDailyRewardArt, localRewardName } from "./LocalDailyRewardArt";
+import { localFixtureEnabled } from "@/features/lessonRuntime/fixtureBoundary";
+import {
+  IllustratedDailyPuzzle,
+  LocalDailyPuzzle,
+  LocalDailyRewardArt,
+  localRewardName
+} from "./LocalDailyRewardArt";
+import { illustratedPuzzles, illustratedSticker } from "./localRewardIllustrations";
 
 export function CollectionScreen() {
   const hub = useDailyGameHub();
@@ -19,23 +24,23 @@ export function CollectionScreen() {
   const tablet = useWindowDimensions().width >= 700;
   const legacy = useLegacyCollection(hub.childId);
   const [kind, setKind] = useState<"sticker" | "puzzle_piece">("sticker");
-  const localStickers =
-    hub.inventory?.items.filter(
-      (item) =>
-        item.catalogId === "local_daily_rewards" &&
-        item.catalogVersion === 1 &&
-        /^local_sticker_(animals|heroes|princesses)_[1-6]$/.test(item.itemId)
+  const recognized =
+    hub.inventory?.items.filter(({ catalogId, catalogVersion, itemId }) =>
+      localRewardName(catalogId, catalogVersion, itemId)
     ) ?? [];
+  const stickerGroups = new Map<string, { id: string; itemId: string; name: string }[]>();
+  for (const { id, itemId } of recognized) {
+    const sticker = illustratedSticker(itemId);
+    if (!sticker) continue;
+    const group = stickerGroups.get(sticker.theme) ?? [];
+    group.push({ id, itemId, name: sticker.name });
+    stickerGroups.set(sticker.theme, group);
+  }
   const hasItems = Boolean(hub.inventory?.items.length || legacy.stickers.length);
-  const localPieces =
-    hub.inventory?.items
-      .filter(
-        (item) =>
-          item.catalogId === "local_daily_rewards" &&
-          item.catalogVersion === 1 &&
-          /^local_piece_(garden|space)_[0-5]$/.test(item.itemId)
-      )
-      .map((item) => item.itemId) ?? [];
+  const localPieces = recognized
+    .filter(({ itemId }) => itemId.startsWith("local_piece_"))
+    .map(({ itemId }) => itemId);
+  const ownedPieces = new Set(localPieces);
   const latest = hub.inventory?.items.reduce<(typeof hub.inventory.items)[number] | undefined>(
     (recent, item) => (!recent || item.acquiredAt > recent.acquiredAt ? item : recent),
     undefined
@@ -98,25 +103,30 @@ export function CollectionScreen() {
           <KidButton label="Thử lại" onPress={() => refresh.current()} />
         </Card>
       ) : null}
-      {kind === "sticker" && localStickers.length ? (
-        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12 }}>
-          {localStickers.map((item) => (
-            <Card
-              key={item.id}
-              style={{
-                width: tablet ? "31%" : "47%",
-                alignItems: "center",
-                justifyContent: "center"
-              }}
-              accessible
-              accessibilityLabel={`Sticker ${rewardName(item.itemId.replace(/^local_/, ""))}`}
-            >
-              <RewardArt itemId={item.itemId.replace(/^local_/, "")} size={tablet ? 112 : 88} />
-              <AppText>{rewardName(item.itemId.replace(/^local_/, ""))}</AppText>
-            </Card>
-          ))}
-        </View>
-      ) : null}
+      {kind === "sticker"
+        ? [...stickerGroups].map(([theme, items]) => (
+            <View key={theme} style={{ gap: 12 }}>
+              <AppText variant="cardTitle">{theme}</AppText>
+              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12 }}>
+                {items.map((item) => (
+                  <Card
+                    key={item.id}
+                    style={{
+                      width: tablet ? "31%" : "47%",
+                      alignItems: "center",
+                      justifyContent: "center"
+                    }}
+                    accessible
+                    accessibilityLabel={`Sticker ${item.name}`}
+                  >
+                    <LocalDailyRewardArt itemId={item.itemId} size={tablet ? 120 : 96} />
+                    <AppText>{item.name}</AppText>
+                  </Card>
+                ))}
+              </View>
+            </View>
+          ))
+        : null}
       {!hasItems && !hub.inventoryLoading && !hub.inventoryError && !legacy.error ? (
         <Card>
           <AppText>Quà nhận được sau khi chơi sẽ xuất hiện ở đây.</AppText>
@@ -132,6 +142,13 @@ export function CollectionScreen() {
         </AppText>
       ) : null}
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12 }}>
+        {kind === "puzzle_piece" && localFixtureEnabled()
+          ? illustratedPuzzles.map((puzzle) => (
+              <Card key={puzzle.id} style={{ width: tablet ? "48%" : "100%" }}>
+                <IllustratedDailyPuzzle puzzle={puzzle} owned={ownedPieces} />
+              </Card>
+            ))
+          : null}
         {kind === "puzzle_piece"
           ? (["garden", "space"] as const)
               .filter((puzzle) => localPieces.some((id) => id.startsWith(`local_piece_${puzzle}_`)))

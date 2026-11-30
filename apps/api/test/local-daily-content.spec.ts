@@ -32,3 +32,24 @@ it("requires explicit opt-in locally and produces the exact basic/full quotas", 
   expect(content.plan("full").memoryTargetIds).toHaveLength(5);
   expect(content.rewards().items.every((item) => item.id.startsWith("local_"))).toBe(true);
 });
+
+it("adds shaped boards without losing original reward item IDs", () => {
+  process.env.APP_ENV = "local";
+  process.env.C50_LOCAL_DAILY_FIXTURE = "1";
+  const { version, items } = new LocalDailyContentGateway().rewards();
+  expect(version).toBe(2);
+  expect(new Set(items.map(({ id }) => id)).size).toBe(71);
+  expect(items.filter(({ kind }) => kind === "sticker")).toHaveLength(29);
+  const counts = { woodland: 8, moon: 7, ocean: 8, dinosaur: 7, garden: 6, space: 6 };
+  for (const [theme, count] of Object.entries(counts)) {
+    expect(items.filter(({ id }) => id.startsWith(`local_piece_${theme}_`))).toEqual(
+      Array.from({ length: count }, (_, index) => ({
+        id: `local_piece_${theme}_${index}`,
+        kind: "puzzle_piece",
+        groups: ["boy", "girl"]
+      }))
+    );
+  }
+  expect(items.find(({ id }) => id === "local_sticker_heroes_4")?.groups).toEqual(["boy"]);
+  expect(items.find(({ id }) => id === "local_sticker_princesses_4")?.groups).toEqual(["girl"]);
+});

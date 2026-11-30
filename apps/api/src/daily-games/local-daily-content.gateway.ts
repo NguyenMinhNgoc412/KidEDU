@@ -52,7 +52,7 @@ export class LocalDailyContentGateway implements DailyContentGateway {
   rewards() {
     return {
       catalogId: "local_daily_rewards",
-      version: 1,
+      version: 2,
       items: [
         ...["animals", "heroes", "princesses"].flatMap((theme) =>
           Array.from({ length: 6 }, (_, index) => ({
@@ -66,12 +66,27 @@ export class LocalDailyContentGateway implements DailyContentGateway {
                   : ["boy" as const, "girl" as const]
           }))
         ),
-        ...["garden", "space"].flatMap((puzzle) =>
-          Array.from({ length: 6 }, (_, index) => ({
+        ...Object.entries({
+          woodland: 8,
+          moon: 7,
+          ocean: 8,
+          dinosaur: 7,
+          garden: 6,
+          space: 6
+        }).flatMap(([puzzle, count]) =>
+          Array.from({ length: count }, (_, index) => ({
             id: `local_piece_${puzzle}_${index}`,
             kind: "puzzle_piece" as const,
             groups: ["boy" as const, "girl" as const]
           }))
+        ),
+        ...Object.entries({ wildlife: 1, ocean: 4, cosmos: 3, dinosaur: 2, orchard: 1 }).flatMap(
+          ([theme, count]) =>
+            Array.from({ length: count }, (_, index) => ({
+              id: `local_sticker_${theme}_${index + 1}`,
+              kind: "sticker" as const,
+              groups: ["boy" as const, "girl" as const]
+            }))
         )
       ]
     };

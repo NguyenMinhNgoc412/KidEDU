@@ -531,3 +531,13 @@ Theo phản hồi của owner, dùng một giọng cho cả 620 câu lệnh và 
 Kiểm đủ 636 WAV PCM16 mono 22.050 Hz, thời lượng thực tế 2,00–2,25 giây, khoảng nghỉ cuối theo vai trò và 20 tệp tiếng Anh khớp hash. Phạm vi là dữ liệu mẫu local, không đổi SOT hoặc kiến trúc phát hành.
 
 Kiểm giả lập Pixel 6 Android 36, Expo Go SDK 58: đăng nhập bằng tài khoản thử, chọn bài “Chọn hình tròn”, mở bài và bấm “Âm phát âm”. Android ghi event AudioTrack bắt đầu mới của app sau thao tác. SHA-256 của WAV do Metro phục vụ cho Android khớp tệp VieNeu đã commit. Evidence này xác nhận luồng phát bản local. Phần nghe duyệt vẫn theo quy trình media.
+
+## 36. Sticker minh họa và tranh ghép nhiều hình trên local
+
+Implements: `PRD-REWARD-001..003`, `TA-ADR-025` và yêu cầu owner về tranh 7–8 mảnh để thử local. Phụ thuộc backend local, receipt và inventory C50.
+
+- Catalog local v2 thêm 11 sticker và 4 tranh, mỗi tranh có 7 hoặc 8 mảnh. Giữ ID và quyền truy cập quà đã nhận, gồm hai tranh sáu mảnh trước đây. Hai phiên bản catalog đã lưu đều đọc được. Phiên đã đặt hộp tiếp tục dùng danh sách ứng viên đã pin. Quà mới vẫn theo cùng cơ chế một quà mỗi phiên.
+- 28 hình sticker và 4 tranh đã tạo bằng ImageGen. Prompt theo tranh truyện giấy gouache, đường viền cắt theo hình, chủ đề vườn thú, Mặt Trăng, đại dương, khủng long, cùng các sticker động vật, siêu nhân, công chúa và trái cây. Nguồn tham khảo kiểu cắt là [Hinkler](https://www.hinkler.com.au/cosmic-space-mission-shiny-shaped-puzzle) và [Tongcheng Toys](https://www.tongchengtoy.com/ja/product-colorful-dinosaur-dolphin-lion-3d-animal-special-shaped-wood-jigsaw-puzzle-educational-creative-learning-gift-kids-toys). Asset app là hình gốc tạo cho KidEDU.
+- Album nhóm sticker theo chủ đề. Mỗi tranh mới dùng các đường cắt cong và hiển thị số mảnh theo inventory. Kiểm typecheck, 20 ca backend và ca native cho tương thích catalog cũ, 30 ID mảnh mới và trạng thái một mảnh đã nhận.
+- Kiểm trên giả lập Pixel 6 Android 36 với Expo Go SDK 58. Album hiển thị tranh Vườn thú nhỏ với đường cắt cong và tiến độ 0/8, cùng hình mới cho các sticker đã nhận.
+- Không migration. Khi rollback, giữ reader catalog v2 cho mọi quà v2 đã nhận và receipt đã pin, rồi tắt mở rộng ở pool local. Ngoài phạm vi: đổi catalog Store Release, đổi quyền quà, phát hành asset và mini-game ghép tranh. SOT và changelog phát hành giữ nguyên.
