@@ -392,6 +392,9 @@ export function LessonSessionScreen() {
               activity.type !== "parent_transfer" ? (
               <MediaActivityStage
                 activity={activity}
+                vietnameseMeaning={
+                  lesson ? localRecognitionItem(lesson.itemId)?.vietnameseMeaning : undefined
+                }
                 media={session.prepared.media}
                 childId={session.childId}
                 seed={`${session.id}:${unitIndex}`}

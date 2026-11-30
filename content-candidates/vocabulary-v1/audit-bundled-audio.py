@@ -19,14 +19,14 @@ GAME_WORDS = {
 def audit(catalog):
     rows = []
 
-    def add(path, role, transcript, topic, entry_id):
+    def add(path, role, transcript, topic, entry_id, locale="vi-VN"):
         with wave.open(str(path), "rb") as wav:
             rate = wav.getframerate()
             if wav.getnchannels() != 1 or wav.getsampwidth() != 2 or wav.getnframes() == 0:
                 raise ValueError(f"Expected nonempty mono PCM16 WAV: {path}")
             duration = round(1000 * wav.getnframes() / rate)
         rows.append({
-            "topic": topic, "entryId": entry_id, "role": role, "locale": "vi-VN",
+            "topic": topic, "entryId": entry_id, "role": role, "locale": locale,
             "transcript": transcript, "path": path.relative_to(ROOT).as_posix(),
             "durationMs": duration, "sampleRateHz": rate, "pronunciationReview": "pending",
         })
@@ -35,6 +35,11 @@ def audit(catalog):
         for entry in topic["entries"]:
             fixture = entry["localFixture"]
             label = entry.get("spokenText", entry["label"]).lower()
+            if topic["id"] == "topic-32":
+                word = entry["label"].removesuffix(f" ({entry['spokenText']})")
+                add(ROOT / fixture["instructionAudio"], "instruction_child", word,
+                    topic["title"], entry["id"], locale="en-US")
+                continue
             if topic["id"] == "topic-01":
                 key = fixture["lessonId"].removeprefix("fixture_lesson_animal_")
                 path = ASSETS / f"{key}-choose-vi.wav"

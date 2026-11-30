@@ -36,9 +36,9 @@ for entry in produce:
            'Tìm hình ' + entry['label'].lower() + '.')
 print(len(seen), 'unique candidate audio files;', len(pilot) + len(animals) + len(produce), 'bundled local fixtures')
 
-for topic in catalog['topics'][2:]:
+for topic in catalog['topics'][2:-1]:
     for entry in topic['entries']:
         label = entry.get('spokenText', entry['label']).lower()
         create(root / 'assets/vocabulary-fixtures/catalog' / (entry['id'] + '.wav'),
                'Tìm hình ' + label + '.')
-print('600 expanded local instructions')
+print('580 expanded Vietnamese instructions; generate the 20 local English clips separately')

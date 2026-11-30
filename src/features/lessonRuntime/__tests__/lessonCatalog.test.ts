@@ -1,11 +1,23 @@
 import { getDevelopmentLesson } from "../developmentLesson";
 import { prepareSampleLesson, sampleLessons } from "../lessonCatalog";
 import { buildMediaSampleGraph } from "../mediaSampleLessons";
+import { localRecognitionItem } from "../localRecognitionVocabulary";
 import { validatePublishedLessonGraph } from "@/content/contracts/validateLessonGraph";
 import type { LocalActivityAssets } from "@/features/practice/activityMedia";
 
 const accountId = "11111111-1111-4111-8111-111111111111";
 const childId = "22222222-2222-4222-8222-222222222222";
+
+it("shows the English word and separate Vietnamese meaning in the local English topic", () => {
+  const items = sampleLessons.filter(({ itemId }) => itemId.startsWith("item-topic-32-"));
+  expect(items).toHaveLength(20);
+  expect(items[0]?.title).toBe("Tìm hình Hello");
+  expect(localRecognitionItem("item-topic-32-01")).toMatchObject({
+    label: "Hello",
+    vietnameseMeaning: "xin chào"
+  });
+  expect(localRecognitionItem("item-topic-03-01")).not.toHaveProperty("vietnameseMeaning");
+});
 export function testMediaResources(sample: (typeof sampleLessons)[number]) {
   if (!("activityType" in sample)) return undefined;
   const graph = validatePublishedLessonGraph(buildMediaSampleGraph(sample));

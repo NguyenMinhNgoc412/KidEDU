@@ -1,5 +1,9 @@
 # Documentation v2 Changelog
 
+## 2026-11-30 — Tiếng Anh cơ bản trên local
+
+- Owner xác nhận 20 bài mẫu tiếng Anh chỉ dùng local. Nút âm thanh đọc từ tiếng Anh, nghĩa tiếng Việt hiển thị ngay bên dưới. Phạm vi Store Release v1.0 theo Product Brief giữ nguyên.
+
 ## 2026-11-30 — Sửa giới tính hồ sơ
 
 - Owner duyệt C50-D05: phụ huynh có thể sửa giới tính đã lưu. Nhóm quà mới theo PRD-ACC-003. Đặt trước, quà đã nhận và tiến độ được giữ.

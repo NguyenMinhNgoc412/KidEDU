@@ -67,6 +67,7 @@ export function MediaActivityStage({
   repeats,
   presenting,
   paused,
+  vietnameseMeaning,
   onSampleEnd,
   onError
 }: {
@@ -78,6 +79,7 @@ export function MediaActivityStage({
   repeats: number;
   presenting: boolean;
   paused: boolean;
+  vietnameseMeaning?: string;
   onSampleEnd(): void;
   onError(): void;
 }) {
@@ -149,6 +151,11 @@ export function MediaActivityStage({
           else if (presenting && (slots.audio || slots.video)) onSampleEnd();
         }}
       />
+      {vietnameseMeaning ? (
+        <AppText align="center" variant="cardTitle">
+          Nghĩa tiếng Việt: {vietnameseMeaning}
+        </AppText>
+      ) : null}
       {activity.type === "recognition" ? (
         <View style={styles.options}>
           {options.map((option) => (

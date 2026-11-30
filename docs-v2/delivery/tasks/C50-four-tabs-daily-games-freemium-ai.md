@@ -501,3 +501,10 @@ Implements: `PRD-GAME-001`, `PRD-GAME-002`, `TA-ADR-025`. Phụ thuộc content 
 - Nút Nghe lại từng bị kẹt sau lượt đầu. Giữ một player cho màn nghe và gắn mẫu của lượt mới sau khi hook đã đăng ký nhận trạng thái. Player dừng khi đổi mẫu hoặc đưa app về nền. Ca component red/green kiểm gắn mẫu và chỉ phát sau thao tác.
 - Giả lập mở lại đúng phiên, đi đủ 12 lượt nghe, ghép năm cặp, chọn Sticker và xác nhận Tên lửa là quà mới trong Bộ sưu tập. Android AudioTrack xác nhận phát ở các lượt sau, gồm mẫu vịt. Kiểm tra thêm typecheck, lint và 15 ca component liên quan đạt.
 - Không đổi API, dữ liệu hoặc migration. Hoàn tác commit chỉ thay đường chuẩn bị ảnh, không ảnh hưởng phiên đã lưu. Không đổi SOT.
+
+## 34. Tiếng Anh cơ bản trên local
+
+Implements: `PRD-ACT-002`, `TA-ADR-008` và yêu cầu owner ngày 2026-11-30 cho fixture local. Phụ thuộc catalog chủ đề 32 và Parent Gate.
+
+- Hai mươi bài giữ ID và hình minh họa. Bài hiển thị từ tiếng Anh, mẫu âm thanh en-US và nghĩa tiếng Việt ngay bên dưới. Dùng Windows Microsoft Zira Desktop cho fixture.
+- Giả lập Android 36 mở bài Hello, hiển thị nghĩa “xin chào” dưới nút và ghi nhận AudioTrack bắt đầu khi phát lại. Kiểm đủ 20 WAV trong danh sách rà audio. Không migration. Revert commit khôi phục WAV và nhãn cũ; Store Release v1.0 tiếp tục theo Product Brief.

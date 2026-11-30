@@ -3,6 +3,7 @@ export type ExpandedVocabularyItem = {
   key: string;
   itemId: string;
   label: string;
+  vietnameseMeaning?: string;
   illustration: number;
   instruction: number;
 };
@@ -5407,12 +5408,13 @@ export const expandedVocabularyTopics: readonly {
   },
   {
     id: "sample-topic-32",
-    title: "Nghĩa tiếng Việt của từ tiếng Anh",
+    title: "Tiếng Anh cơ bản",
     items: [
       {
         key: "topic_32_01",
         itemId: "item-topic-32-01",
-        label: "xin chào",
+        label: "Hello",
+        vietnameseMeaning: "xin chào",
         illustration:
           require("../../../assets/vocabulary-fixtures/catalog/topic-32-01.jpg") as number,
         instruction:
@@ -5421,7 +5423,8 @@ export const expandedVocabularyTopics: readonly {
       {
         key: "topic_32_02",
         itemId: "item-topic-32-02",
-        label: "tạm biệt",
+        label: "goodbye",
+        vietnameseMeaning: "tạm biệt",
         illustration:
           require("../../../assets/vocabulary-fixtures/catalog/topic-32-02.jpg") as number,
         instruction:
@@ -5430,7 +5433,8 @@ export const expandedVocabularyTopics: readonly {
       {
         key: "topic_32_03",
         itemId: "item-topic-32-03",
-        label: "vâng",
+        label: "yes",
+        vietnameseMeaning: "vâng",
         illustration:
           require("../../../assets/vocabulary-fixtures/catalog/topic-32-03.jpg") as number,
         instruction:
@@ -5439,7 +5443,8 @@ export const expandedVocabularyTopics: readonly {
       {
         key: "topic_32_04",
         itemId: "item-topic-32-04",
-        label: "không",
+        label: "no",
+        vietnameseMeaning: "không",
         illustration:
           require("../../../assets/vocabulary-fixtures/catalog/topic-32-04.jpg") as number,
         instruction:
@@ -5448,7 +5453,8 @@ export const expandedVocabularyTopics: readonly {
       {
         key: "topic_32_05",
         itemId: "item-topic-32-05",
-        label: "làm ơn",
+        label: "please",
+        vietnameseMeaning: "làm ơn",
         illustration:
           require("../../../assets/vocabulary-fixtures/catalog/topic-32-05.jpg") as number,
         instruction:
@@ -5457,7 +5463,8 @@ export const expandedVocabularyTopics: readonly {
       {
         key: "topic_32_06",
         itemId: "item-topic-32-06",
-        label: "xin lỗi",
+        label: "sorry",
+        vietnameseMeaning: "xin lỗi",
         illustration:
           require("../../../assets/vocabulary-fixtures/catalog/topic-32-06.jpg") as number,
         instruction:
@@ -5466,7 +5473,8 @@ export const expandedVocabularyTopics: readonly {
       {
         key: "topic_32_07",
         itemId: "item-topic-32-07",
-        label: "cảm ơn",
+        label: "thanks",
+        vietnameseMeaning: "cảm ơn",
         illustration:
           require("../../../assets/vocabulary-fixtures/catalog/topic-32-07.jpg") as number,
         instruction:
@@ -5475,7 +5483,8 @@ export const expandedVocabularyTopics: readonly {
       {
         key: "topic_32_08",
         itemId: "item-topic-32-08",
-        label: "vui",
+        label: "happy",
+        vietnameseMeaning: "vui",
         illustration:
           require("../../../assets/vocabulary-fixtures/catalog/topic-32-08.jpg") as number,
         instruction:
@@ -5484,7 +5493,8 @@ export const expandedVocabularyTopics: readonly {
       {
         key: "topic_32_09",
         itemId: "item-topic-32-09",
-        label: "buồn",
+        label: "sad",
+        vietnameseMeaning: "buồn",
         illustration:
           require("../../../assets/vocabulary-fixtures/catalog/topic-32-09.jpg") as number,
         instruction:
@@ -5493,7 +5503,8 @@ export const expandedVocabularyTopics: readonly {
       {
         key: "topic_32_10",
         itemId: "item-topic-32-10",
-        label: "đói",
+        label: "hungry",
+        vietnameseMeaning: "đói",
         illustration:
           require("../../../assets/vocabulary-fixtures/catalog/topic-32-10.jpg") as number,
         instruction:
@@ -5502,7 +5513,8 @@ export const expandedVocabularyTopics: readonly {
       {
         key: "topic_32_11",
         itemId: "item-topic-32-11",
-        label: "khát",
+        label: "thirsty",
+        vietnameseMeaning: "khát",
         illustration:
           require("../../../assets/vocabulary-fixtures/catalog/topic-32-11.jpg") as number,
         instruction:
@@ -5511,7 +5523,8 @@ export const expandedVocabularyTopics: readonly {
       {
         key: "topic_32_12",
         itemId: "item-topic-32-12",
-        label: "bạn bè",
+        label: "friend",
+        vietnameseMeaning: "bạn bè",
         illustration:
           require("../../../assets/vocabulary-fixtures/catalog/topic-32-12.jpg") as number,
         instruction:
@@ -5520,7 +5533,8 @@ export const expandedVocabularyTopics: readonly {
       {
         key: "topic_32_13",
         itemId: "item-topic-32-13",
-        label: "ngôi nhà",
+        label: "house",
+        vietnameseMeaning: "ngôi nhà",
         illustration:
           require("../../../assets/vocabulary-fixtures/catalog/topic-32-13.jpg") as number,
         instruction:
@@ -5529,7 +5543,8 @@ export const expandedVocabularyTopics: readonly {
       {
         key: "topic_32_14",
         itemId: "item-topic-32-14",
-        label: "trường học",
+        label: "school",
+        vietnameseMeaning: "trường học",
         illustration:
           require("../../../assets/vocabulary-fixtures/catalog/topic-32-14.jpg") as number,
         instruction:
@@ -5538,7 +5553,8 @@ export const expandedVocabularyTopics: readonly {
       {
         key: "topic_32_15",
         itemId: "item-topic-32-15",
-        label: "quyển sách",
+        label: "book",
+        vietnameseMeaning: "quyển sách",
         illustration:
           require("../../../assets/vocabulary-fixtures/catalog/topic-32-15.jpg") as number,
         instruction:
@@ -5547,7 +5563,8 @@ export const expandedVocabularyTopics: readonly {
       {
         key: "topic_32_16",
         itemId: "item-topic-32-16",
-        label: "nước",
+        label: "water",
+        vietnameseMeaning: "nước",
         illustration:
           require("../../../assets/vocabulary-fixtures/catalog/topic-32-16.jpg") as number,
         instruction:
@@ -5556,7 +5573,8 @@ export const expandedVocabularyTopics: readonly {
       {
         key: "topic_32_17",
         itemId: "item-topic-32-17",
-        label: "sữa",
+        label: "milk",
+        vietnameseMeaning: "sữa",
         illustration:
           require("../../../assets/vocabulary-fixtures/catalog/topic-32-17.jpg") as number,
         instruction:
@@ -5565,7 +5583,8 @@ export const expandedVocabularyTopics: readonly {
       {
         key: "topic_32_18",
         itemId: "item-topic-32-18",
-        label: "chơi",
+        label: "play",
+        vietnameseMeaning: "chơi",
         illustration:
           require("../../../assets/vocabulary-fixtures/catalog/topic-32-18.jpg") as number,
         instruction:
@@ -5574,7 +5593,8 @@ export const expandedVocabularyTopics: readonly {
       {
         key: "topic_32_19",
         itemId: "item-topic-32-19",
-        label: "học",
+        label: "study",
+        vietnameseMeaning: "học",
         illustration:
           require("../../../assets/vocabulary-fixtures/catalog/topic-32-19.jpg") as number,
         instruction:
@@ -5583,7 +5603,8 @@ export const expandedVocabularyTopics: readonly {
       {
         key: "topic_32_20",
         itemId: "item-topic-32-20",
-        label: "ngủ",
+        label: "sleep",
+        vietnameseMeaning: "ngủ",
         illustration:
           require("../../../assets/vocabulary-fixtures/catalog/topic-32-20.jpg") as number,
         instruction:

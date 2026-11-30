@@ -1,9 +1,12 @@
 import { seedDecks } from "@/data/seedData";
 import { animalVocabulary } from "./animalVocabulary";
 import { produceVocabulary } from "./produceVocabulary";
-import { expandedVocabularyTopics } from "./expandedVocabulary.generated";
+import {
+  expandedVocabularyTopics,
+  type ExpandedVocabularyItem
+} from "./expandedVocabulary.generated";
 
-const groups = [
+const groups: readonly (readonly ExpandedVocabularyItem[])[] = [
   animalVocabulary,
   produceVocabulary,
   ...expandedVocabularyTopics.map(({ items }) => items)
@@ -50,6 +53,7 @@ export const expandedSampleLessons = expandedVocabularyTopics.flatMap(({ id, ite
       topicTransfer[id] ??
       "Cùng xem sách tranh hoặc tìm ví dụ phù hợp trong sinh hoạt với người lớn.",
     search: item.label
+      .toLowerCase()
       .normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "")
       .replaceAll("đ", "d")
