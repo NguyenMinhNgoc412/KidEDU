@@ -529,3 +529,5 @@ Theo phản hồi về chữ “chọn”, sửa riêng bài `fixture_lesson_top
 Theo phản hồi của owner, dùng một giọng cho cả 620 câu lệnh và 16 từ Nghe chọn hình. Renderer local dùng VieNeu-TTS v3 Nano, preset Trúc Ly, thử ở tốc độ 0,82 rồi thêm thời gian chờ cuối theo vai trò. Corpus vẫn theo câu đọc hiện có, gồm “Chọn hình tròn”. Kiểm cấu trúc WAV, khoảng nghỉ và thời lượng 2–3 giây trước khi thay. Nghe duyệt phát âm trước phát hành theo Content Media Production Specification. Không migration. Hoàn tác bằng revert commit để dùng lại bộ Piper.
 
 Kiểm đủ 636 WAV PCM16 mono 22.050 Hz, thời lượng thực tế 2,00–2,25 giây, khoảng nghỉ cuối theo vai trò và 20 tệp tiếng Anh khớp hash. Phạm vi là dữ liệu mẫu local, không đổi SOT hoặc kiến trúc phát hành.
+
+Kiểm giả lập Pixel 6 Android 36, Expo Go SDK 58: đăng nhập bằng tài khoản thử, chọn bài “Chọn hình tròn”, mở bài và bấm “Âm phát âm”. Android ghi event AudioTrack bắt đầu mới của app sau thao tác. SHA-256 của WAV do Metro phục vụ cho Android khớp tệp VieNeu đã commit. Evidence này xác nhận luồng phát bản local. Phần nghe duyệt vẫn theo quy trình media.
