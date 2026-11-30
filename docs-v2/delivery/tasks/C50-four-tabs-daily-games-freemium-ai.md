@@ -466,3 +466,26 @@ Implements: `PRD-ACT-002`, `PRD-NAV-001`, `TA-ADR-008`, `TA-ADR-024`. Dựa trê
 - Mở qua Tập nói → Chọn chủ đề → Xem các chủ đề mở rộng. Chọn bài qua Parent Gate và chuẩn bị audio/ảnh trước khi học. Registry sinh từ catalog chỉ lấy nhóm đủ 20 ảnh và 20 WAV. Giữ quyền và phạm vi năm bộ free đã duyệt.
 - Kiểm tra dữ liệu xác nhận 600 ID bài, 600 JPEG khác nhau và 600 WAV PCM mono đọc được. Các clip dài 1,03–2,17 giây. Test graph hiện có kiểm toàn bộ lesson fixtures. Chạy pnpm check đạt 404 ca Node và 55 ca component native. Chromium synthetic 320/390px mở danh mục 30 chủ đề, chọn bài đại diện Màu sắc, Khoa học, An toàn và Nghĩa tiếng Việt, rồi phát được câu lệnh. Duy trì kiểm tra contour đúng với tập mục tiêu Tìm bóng. Chưa kiểm thiết bị thật.
 - Không migration, deploy hoặc thay phiên daily game. Để hoàn tác giao diện, gỡ lối vào chủ đề và giữ registry/media cho phiên đang dở. Phát hành chính thức cần review ảnh, phát âm và độ phù hợp hoạt động.
+
+## 33. Thứ tự hoàn thiện local
+
+Implements: `PRD-CUSTOM-001`, `PRD-CUSTOM-004`, `PRD-CUSTOM-007`, `PRD-CUSTOM-008`, `PRD-SUB-006`, `TA-ADR-025`, `TA-ADR-026`.
+
+| Lát                           | Phụ thuộc                         | Điều kiện nghiệm thu local                                                                                                                                     |
+| ----------------------------- | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| P7a — Khôi phục API bản nháp  | Schema và OpenAPI đã có           | Checkout có đủ controller, service, migration và test. PostgreSQL kiểm paid/trial, family scope, tranh chấp revision và quyền dữ liệu sau expiry.              |
+| P7b — UI bản nháp văn bản     | P7a, Parent Gate                  | Phụ huynh chọn đúng gia đình, mở danh sách, tạo và sửa khi có quyền. Có trạng thái lỗi, reload khi đụng revision và giữ dữ liệu đang nhập.                     |
+| P7c — Quản lý bản nháp đã lưu | P7b                               | Xem, xuất và xóa dữ liệu của gia đình qua Parent Gate sau expiry. Dùng fixture export local trước khi chốt định dạng production.                               |
+| P7d — Gắn media và xem trước  | P7b, ranh giới family media       | Stage, validate, preview trước khi thay dữ liệu; fixture kiểm media lỗi, hủy và account switch.                                                                |
+| P7e — Readiness bộ mẫu riêng  | P7d, lesson và activity contracts | Kiểm mapping target/activity và approval trên fixture. Hướng dẫn không tự thêm bộ vào kế hoạch. Private pack production vẫn qua activation và nội dung mã hóa. |
+| P10a — Kiểm thử Android local | Backend local, giả lập Android    | Luồng đăng nhập, bài nhận biết mở rộng, hình/audio và daily game. Ghi kết quả theo từng bước và thiết bị.                                                      |
+
+P7a dùng migration additive đã định nghĩa. Khi rollback, giữ bảng và dữ liệu; cắt đường vào local trước khi rollback code. Các lát UI không cần migration nếu dùng contract hiện tại. Khi thêm media hoặc pack, ghi migration/rollback riêng trước khi thực hiện.
+
+Dùng [owner input checklist](../07-owner-input-checklist.md) cho thông tin phát hành, giá/trial, retention/export, hạ tầng và thiết bị thật. C50-D03/`PRD-TBD-08` tiếp tục chặn AI production. Provider, quota, billing sandbox và credential triển khai nằm ngoài hàng đợi local này.
+
+### Kết quả P7a–P7c
+
+- Khôi phục bốn tệp API, migration và integration test còn thiếu trong checkout. Migration chạy thành công trên PostgreSQL local sau khi tạo dump và đọc được catalog của dump. Hai ca tích hợp kiểm quyền paid/trial, family scope, tên trên danh sách, idempotency, optimistic revision, quyền sau expiry và chặn route ở production.
+- Trong Parent Zone local, phụ huynh chọn gia đình để quản lý bản nháp văn bản. Màn sửa giữ revision đang xem khi dữ liệu server thay đổi và giữ nội dung đang nhập nếu gặp xung đột. Việc mở, xuất JSON của bản đã lưu và xóa có xác nhận không phụ thuộc quyền tạo bộ. JSON này là định dạng fixture local.
+- Mobile typecheck, ESLint theo phạm vi và hai ca component native đạt. Có thể hoàn tác UI bằng cách gỡ route và mục menu. Giữ bảng bản nháp và dữ liệu khi rollback ứng dụng. SOT và phạm vi phát hành giữ nguyên.

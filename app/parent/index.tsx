@@ -249,6 +249,14 @@ export default function ParentHomeScreen() {
         <Card padding="none" style={styles.menuCard} variant="input">
           {localFixtureEnabled() ? (
             <ParentMenuRow
+              icon={<Layers3 color={colors.primary} size={20} />}
+              iconBackground={colors.primarySoft}
+              label="Bộ học của gia đình"
+              onPress={() => router.push("/parent/custom-library")}
+            />
+          ) : null}
+          {localFixtureEnabled() ? (
+            <ParentMenuRow
               icon={<ShieldCheck color={colors.primary} size={20} strokeWidth={2.3} />}
               iconBackground={colors.primarySoft}
               label="Thử ba trò chơi (local)"

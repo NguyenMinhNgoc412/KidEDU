@@ -9,6 +9,9 @@ type Plan = components["schemas"]["Plan"];
 type PlanDocument = components["schemas"]["PlanDocument"];
 type ObservationEvent = components["schemas"]["ObservationEvent"];
 type Observation = components["schemas"]["Observation"];
+type CustomLibraryDraft = components["schemas"]["CustomLibraryDraft"];
+type CustomLibraryDraftDocument = components["schemas"]["CustomLibraryDraftDocument"];
+type CustomLibraryDraftListItem = components["schemas"]["CustomLibraryDraftListItem"];
 
 export class ApiRequestError extends Error {
   constructor(
@@ -30,7 +33,7 @@ export function createLocalApiClient(
   }
 
   async function call<T>(
-    method: "GET" | "PUT" | "POST" | "PATCH",
+    method: "GET" | "PUT" | "POST" | "PATCH" | "DELETE",
     path: string,
     body?: unknown
   ): Promise<T> {
@@ -45,7 +48,7 @@ export function createLocalApiClient(
         },
         ...(body === undefined ? {} : { body: JSON.stringify(body) })
       });
-      const data: unknown = await response.json();
+      const data: unknown = response.status === 204 ? undefined : await response.json();
       if (!response.ok) {
         const envelope = data as { error?: { code?: string } };
         throw new ApiRequestError(response.status, envelope?.error?.code ?? "UNKNOWN_ERROR");
@@ -57,7 +60,28 @@ export function createLocalApiClient(
   const childPath = (childId: string) => `/children/${encodeURIComponent(childId)}`;
   const dailySessionPath = (childId: string, sessionId: string) =>
     `${childPath(childId)}/daily-game/${encodeURIComponent(sessionId)}`;
+  const draftsPath = (familyId: string) =>
+    `/families/${encodeURIComponent(familyId)}/custom-libraries/drafts`;
+  const draftPath = (familyId: string, draftId: string) =>
+    `${draftsPath(familyId)}/${encodeURIComponent(draftId)}`;
   return {
+    listCustomLibraryDrafts: (familyId: string) =>
+      call<CustomLibraryDraftListItem[]>("GET", draftsPath(familyId)),
+    readCustomLibraryDraft: (familyId: string, draftId: string) =>
+      call<CustomLibraryDraft>("GET", draftPath(familyId, draftId)),
+    createCustomLibraryDraft: (
+      familyId: string,
+      id: string,
+      document: CustomLibraryDraftDocument
+    ) => call<CustomLibraryDraft>("POST", draftsPath(familyId), { id, document }),
+    editCustomLibraryDraft: (
+      familyId: string,
+      id: string,
+      expectedRevision: number,
+      document: CustomLibraryDraftDocument
+    ) => call<CustomLibraryDraft>("PATCH", draftPath(familyId, id), { expectedRevision, document }),
+    deleteCustomLibraryDraft: (familyId: string, id: string, expectedRevision: number) =>
+      call<void>("DELETE", draftPath(familyId, id), { expectedRevision }),
     getDailyRewardState: (childId: string, sessionId: string) =>
       call<components["schemas"]["DailyRewardState"]>(
         "GET",
