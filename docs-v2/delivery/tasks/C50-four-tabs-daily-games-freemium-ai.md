@@ -523,3 +523,9 @@ Implements: `PRD-ACT-002`, `PRD-GAME-002`, `TA-ADR-024`. Phụ thuộc danh mụ
 Tạo lại 636 clip tiếng Việt với tham số kéo dài âm tiết của Piper tăng từ 1,10 lên 1,75. Cả 636 clip có đoạn phát âm dài hơn và tổng thời lượng 2,00 giây, tính cả thời gian chờ cuối. Giữ cụm từ liền mạch và thêm thời gian chờ cuối clip ngắn. Không migration. Revert commit để dùng lại nhịp trước.
 
 Theo phản hồi về chữ “chọn”, sửa riêng bài `fixture_lesson_topic_03_12` thành “Chọn hình tròn”. Tạo lại WAV từ cả câu có dấu và giữ thời lượng 2,00 giây. Bài hình vuông vẫn dùng câu nhận biết hiện có.
+
+### Đổi nguồn giọng cho toàn bộ từ vựng local
+
+Theo phản hồi của owner, dùng một giọng cho cả 620 câu lệnh và 16 từ Nghe chọn hình. Renderer local dùng VieNeu-TTS v3 Nano, preset Trúc Ly, thử ở tốc độ 0,82 rồi thêm thời gian chờ cuối theo vai trò. Corpus vẫn theo câu đọc hiện có, gồm “Chọn hình tròn”. Kiểm cấu trúc WAV, khoảng nghỉ và thời lượng 2–3 giây trước khi thay. Nghe duyệt phát âm trước phát hành theo Content Media Production Specification. Không migration. Hoàn tác bằng revert commit để dùng lại bộ Piper.
+
+Kiểm đủ 636 WAV PCM16 mono 22.050 Hz, thời lượng thực tế 2,00–2,25 giây, khoảng nghỉ cuối theo vai trò và 20 tệp tiếng Anh khớp hash. Phạm vi là dữ liệu mẫu local, không đổi SOT hoặc kiến trúc phát hành.

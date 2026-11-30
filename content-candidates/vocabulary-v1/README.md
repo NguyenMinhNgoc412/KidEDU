@@ -34,10 +34,10 @@ Chạy `python3 content-candidates/vocabulary-v1/build-audio.py` từ thư mục
 
 ## Rà phát âm audio trong app
 
-636 clip tiếng Việt dùng trong bản local được tạo lại bằng Piper `vi_VN-vais1000-medium`. Script `render-local-vietnamese-audio.py` tạo WAV ra thư mục staging từ model cài riêng ngoài app. Giọng đọc chậm hơn, giữ nguyên cụm từ và tổng thời lượng mỗi clip từ 2 đến 3 giây. Câu lệnh có ít nhất 360 ms nghỉ cuối, từ mẫu có ít nhất 240 ms. Clip ngắn có thêm thời gian chờ ở cuối. Nếu có nhiều câu, khoảng nghỉ giữa câu là 280 ms. Mẫu tiếng Anh dùng quy trình riêng.
+636 clip tiếng Việt dùng trong bản local được tạo bằng VieNeu-TTS v3 Nano, giọng Trúc Ly. Script `render-local-vietnamese-vieneu.py` tạo WAV ở thư mục staging. Giọng đọc dùng tốc độ 0,82 của mẫu gốc, giữ nguyên cụm từ và tổng thời lượng mỗi clip từ 2 đến 3 giây. Câu lệnh có ít nhất 360 ms nghỉ cuối, từ mẫu có ít nhất 240 ms. Clip ngắn có thêm thời gian chờ ở cuối. Mẫu tiếng Anh dùng quy trình riêng.
 
-Với `piper-tts==1.8.0` và tệp cấu hình `.onnx.json` bên cạnh model, chạy `python content-candidates/vocabulary-v1/render-local-vietnamese-audio.py <model.onnx> <thu-muc-staging>`. Có thể thêm các ID như `topic-03-12 target_vit` để chỉ tạo mẫu cần nghe rà.
+Với `vieneu==3.8.5` và sáu tệp inference ONNX/config/constants của bản `aba295e`, chạy `python content-candidates/vocabulary-v1/render-local-vietnamese-vieneu.py <thu-muc-model> <thu-muc-staging>`. Có thể thêm các ID như `topic-03-12 target_vit` để chỉ tạo mẫu cần nghe rà.
 
-Nguồn giọng: Rhasspy Piper, VAIS-1000 (CC BY 4.0 cho bộ dữ liệu). Các tệp đã được tái tổng hợp ở nhịp chậm hơn, chỉnh mức đỉnh và thêm khoảng nghỉ. [Model card và nguồn dữ liệu](https://huggingface.co/rhasspy/piper-voices/blob/v1.0.0/vi/vi_VN/vais1000/medium/MODEL_CARD).
+Nguồn giọng hiện tại: Phạm Nguyễn Ngọc Bảo, VieNeu-TTS v3 Nano, preset Trúc Ly, Apache 2.0. Tệp được resample, giới hạn đỉnh và thêm khoảng nghỉ. Bản Piper cũ có thể tái tạo bằng `render-local-vietnamese-audio.py` với model VAIS-1000. [Dự án VieNeu-TTS](https://github.com/pnnbao97/VieNeu-TTS), [model card và giấy phép](https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Nano), [nguồn Piper](https://huggingface.co/rhasspy/piper-voices/blob/v1.0.0/vi/vi_VN/vais1000/medium/MODEL_CARD).
 
 Chạy `python content-candidates/vocabulary-v1/audit-bundled-audio.py <đường-dẫn-json>` từ repo để xuất danh sách audio đang đóng gói cho bài nhận biết và trò Nghe chọn hình. Mỗi dòng có đường dẫn WAV, câu cần đọc, vai trò, locale và thời lượng. Kiểm PCM, số kênh và độ dài chỉ xác nhận cấu trúc tệp. Người nghe tiếng Việt vẫn cần duyệt phát âm theo [quy trình media](../../docs-v2/product/06-content-media-production-spec.md).
