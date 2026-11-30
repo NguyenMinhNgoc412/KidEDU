@@ -39,6 +39,8 @@ print(len(seen), 'unique candidate audio files;', len(pilot) + len(animals) + le
 for topic in catalog['topics'][2:-1]:
     for entry in topic['entries']:
         label = entry.get('spokenText', entry['label']).lower()
-        create(root / 'assets/vocabulary-fixtures/catalog' / (entry['id'] + '.wav'),
-               ('Tìm ' if label.startswith('hình ') else 'Tìm hình ') + label + '.')
+        transcript = ('Tìm ' if label.startswith('hình ') else 'Tìm hình ') + label + '.'
+        if entry['id'] == 'topic-03-12':
+            transcript = 'Chọn hình tròn.'
+        create(root / 'assets/vocabulary-fixtures/catalog' / (entry['id'] + '.wav'), transcript)
 print('580 expanded Vietnamese instructions; generate the 20 local English clips separately')

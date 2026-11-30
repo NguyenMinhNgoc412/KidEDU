@@ -44,7 +44,12 @@ export const expandedSampleLessons = expandedVocabularyTopics.flatMap(({ id, ite
     id: `fixture_lesson_${item.key}`,
     goal: "recognition" as const,
     activityType: "recognition" as const,
-    title: item.label.startsWith("hình ") ? `Tìm ${item.label}` : `Tìm hình ${item.label}`,
+    title:
+      item.itemId === "item-topic-03-12"
+        ? "Chọn hình tròn"
+        : item.label.startsWith("hình ")
+          ? `Tìm ${item.label}`
+          : `Tìm hình ${item.label}`,
     itemId: item.itemId,
     object: item.label,
     response: item.label,

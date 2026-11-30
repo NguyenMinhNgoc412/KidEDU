@@ -521,3 +521,5 @@ Implements: `PRD-ACT-002`, `PRD-GAME-002`, `TA-ADR-024`. Phụ thuộc danh mụ
 ### Điều chỉnh tốc độ theo phản hồi owner
 
 Tạo lại 636 clip tiếng Việt với tham số kéo dài âm tiết của Piper tăng từ 1,10 lên 1,75. Cả 636 clip có đoạn phát âm dài hơn và tổng thời lượng 2,00 giây, tính cả thời gian chờ cuối. Giữ cụm từ liền mạch và thêm thời gian chờ cuối clip ngắn. Không migration. Revert commit để dùng lại nhịp trước.
+
+Theo phản hồi về chữ “chọn”, sửa riêng bài `fixture_lesson_topic_03_12` thành “Chọn hình tròn”. Tạo lại WAV từ cả câu có dấu và giữ thời lượng 2,00 giây. Bài hình vuông vẫn dùng câu nhận biết hiện có.

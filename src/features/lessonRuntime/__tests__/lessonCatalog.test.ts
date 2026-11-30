@@ -9,8 +9,14 @@ const accountId = "11111111-1111-4111-8111-111111111111";
 const childId = "22222222-2222-4222-8222-222222222222";
 
 it("does not repeat hình in instructions for names that already start with hình", () => {
+  expect(sampleLessons.find(({ id }) => id === "fixture_lesson_topic_03_13")?.title).toBe(
+    "Tìm hình vuông"
+  );
+});
+
+it("uses the corrected local instruction for the circle lesson", () => {
   expect(sampleLessons.find(({ id }) => id === "fixture_lesson_topic_03_12")?.title).toBe(
-    "Tìm hình tròn"
+    "Chọn hình tròn"
   );
 });
 
