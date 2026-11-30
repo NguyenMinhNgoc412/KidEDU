@@ -541,3 +541,12 @@ Implements: `PRD-REWARD-001..003`, `TA-ADR-025` và yêu cầu owner về tranh 
 - Album nhóm sticker theo chủ đề. Mỗi tranh mới dùng các đường cắt cong và hiển thị số mảnh theo inventory. Kiểm typecheck, 20 ca backend và ca native cho tương thích catalog cũ, 30 ID mảnh mới và trạng thái một mảnh đã nhận.
 - Kiểm trên giả lập Pixel 6 Android 36 với Expo Go SDK 58. Album hiển thị tranh Vườn thú nhỏ với đường cắt cong và tiến độ 0/8, cùng hình mới cho các sticker đã nhận.
 - Không migration. Khi rollback, giữ reader catalog v2 cho mọi quà v2 đã nhận và receipt đã pin, rồi tắt mở rộng ở pool local. Ngoài phạm vi: đổi catalog Store Release, đổi quyền quà, phát hành asset và mini-game ghép tranh. SOT và changelog phát hành giữ nguyên.
+
+## 37. Tổ chức lại tab Phụ huynh
+
+Implements: `PRD-NAV-001`, `PRD-ACC-004`, `PRD-PROG-003`, `TA-ADR-002`.
+
+- Trang đầu hiển thị hồ sơ đang chọn, bài hôm nay và một lối vào Tiến độ của con. Bài mẫu local đọc từ lựa chọn theo hồ sơ hiện có. Khi rời khu phụ huynh để bắt đầu bài, khóa Parent Gate.
+- Gom nội dung gia đình và cài đặt theo mục đích. Gói học, sao lưu, quyền riêng tư và công cụ kiểm thử có lối vào từ Cài đặt. Tiến độ dẫn đến ghi nhận đã đồng bộ, quan sát trên thiết bị và dữ liệu bộ luyện cũ.
+- Điều kiện kiểm: đổi hồ sơ, mở bài hôm nay, mở Tiến độ, Nội dung gia đình và Cài đặt trên giả lập Android. Phụ thuộc Parent Gate, API dashboard và repository bài local hiện có. Hoàn tác bằng revert commit, không migration. Ngoài phạm vi gồm thay thuật toán gợi ý, trả phí và schema tiến độ.
+- Đã kiểm trên Pixel 6 Android API 36 với dữ liệu local: đổi hồ sơ, mở bài hôm nay, mở màn chọn bài khác và điều hướng đến Tiến độ, Nội dung gia đình, Cài đặt. Typecheck, ESLint theo phạm vi và 4 ca native đạt.
