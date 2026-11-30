@@ -599,6 +599,9 @@ export interface components {
             id: string;
             revision: number;
         };
+        CustomLibraryDraftListItem: components["schemas"]["CustomLibraryDraftSummary"] & {
+            title: string;
+        };
         CustomLibraryDraft: components["schemas"]["CustomLibraryDraftSummary"] & {
             document: components["schemas"]["CustomLibraryDraftDocument"];
         };
@@ -968,7 +971,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CustomLibraryDraftSummary"][];
+                    "application/json": components["schemas"]["CustomLibraryDraftListItem"][];
                 };
             };
             /** @description Authentication required */
