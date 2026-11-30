@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- Static Expo fixture assets, never production packs. */
+import { localRecognitionVocabulary } from "@/features/lessonRuntime/localRecognitionVocabulary";
 import { Asset } from "expo-asset";
 import * as FileSystem from "expo-file-system/legacy";
 import { Platform } from "react-native";
@@ -73,6 +74,20 @@ const definitions: Record<
   },
   practice_video_ba: { module: video, role: "mouth_video", type: "video", mimeType: "video/mp4" }
 };
+for (const animal of localRecognitionVocabulary) {
+  definitions[`practice_image_${animal.key}`] = {
+    module: animal.illustration,
+    role: "semantic_visual",
+    type: "image",
+    mimeType: "image/jpeg"
+  };
+  definitions[`practice_instruction_${animal.key}`] = {
+    module: animal.instruction,
+    role: "instruction_audio",
+    type: "audio",
+    mimeType: "audio/wav"
+  };
+}
 const cache = new Map<string, Promise<string>>();
 async function materialize(module: number, mimeType: string, accountId: string, childId: string) {
   const key = `${accountId}:${childId}:${module}`;

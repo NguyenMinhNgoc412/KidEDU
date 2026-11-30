@@ -1,4 +1,6 @@
-import { useRouter } from "expo-router";
+import { Image } from "expo-image";
+import { localLessonTopics, localRecognitionItem } from "./localRecognitionVocabulary";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { Check, ArrowLeft } from "lucide-react-native";
 import { useState } from "react";
 import { View } from "react-native";
@@ -23,6 +25,16 @@ export function ParentLessonPicker() {
   const [goal, setGoal] = useState<LearningGoal | null>(null);
   const [deferredSuggestions, setDeferredSuggestions] = useState<string[]>([]);
   const router = useRouter();
+  const { topic } = useLocalSearchParams<{ topic?: string }>();
+  const selectedTopic = localLessonTopics.find((deck) => deck.id === topic);
+  const availableLessons = sampleLessons.filter(
+    (lesson) =>
+      lesson.id !== "fixture_play_today_words" &&
+      (selectedTopic
+        ? selectedTopic.itemIds.includes(lesson.itemId)
+        : !lesson.id.startsWith("fixture_lesson_topic_"))
+  );
+  const visibleGoals = [...new Set(availableLessons.map((lesson) => lesson.goal))];
   async function choose(id: string) {
     setMessage(null);
     try {
@@ -35,12 +47,19 @@ export function ParentLessonPicker() {
   return (
     <Screen>
       <KidButton
-        label="Về khu phụ huynh"
+        label={selectedTopic ? "Về Tập nói" : "Về khu phụ huynh"}
         variant="plain"
         icon={<ArrowLeft size={20} color={colors.primary} />}
-        onPress={() => router.back()}
+        onPress={() => {
+          if (selectedTopic) {
+            useParentGateStore.getState().lock();
+            router.replace("/");
+          } else {
+            router.back();
+          }
+        }}
       />
-      <AppText variant="screenTitle">Chọn bài cùng con</AppText>
+      <AppText variant="screenTitle">{selectedTopic?.title ?? "Chọn bài cùng con"}</AppText>
       <AppText color="muted">
         {dashboard.selected
           ? `Bài hôm nay dành cho ${dashboard.selected.displayName}.`
@@ -50,7 +69,7 @@ export function ParentLessonPicker() {
       <AppText variant="caption" color="muted">
         Bài trải nghiệm · dữ liệu mẫu. Lựa chọn được lưu riêng cho từng hồ sơ trên thiết bị.
       </AppText>
-      {localFixtureEnabled() ? (
+      {localFixtureEnabled() && visibleGoals.length > 1 ? (
         <View accessibilityRole="radiogroup" accessibilityLabel="Mục tiêu muốn luyện">
           <KidButton
             label="Tất cả mục tiêu"
@@ -58,7 +77,7 @@ export function ParentLessonPicker() {
             variant="plain"
             onPress={() => setGoal(null)}
           />
-          {(Object.keys(learningGoals) as LearningGoal[]).map((key) => (
+          {visibleGoals.map((key) => (
             <KidButton
               key={key}
               label={learningGoals[key].title}
@@ -69,66 +88,85 @@ export function ParentLessonPicker() {
           ))}
         </View>
       ) : null}
+      {localFixtureEnabled() && availableLessons.length === 0 ? (
+        <Card>
+          <AppText>Chủ đề này chưa có bài luyện mẫu.</AppText>
+        </Card>
+      ) : null}
       {localFixtureEnabled() ? (
-        sampleLessons
-          .filter((lesson) => lesson.id !== "fixture_play_today_words")
+        availableLessons
           .filter((lesson) => goal === null || lesson.goal === goal)
-          .map((lesson) => (
-            <Card
-              key={lesson.id}
-              padding="lg"
-              variant={selection.lesson.id === lesson.id ? "subtle" : "surface"}
-            >
-              <View style={{ alignItems: "center" }}>
-                <SemanticIllustration
-                  size={136}
-                  animation={illustrationAnimations[lesson.itemId]!}
-                  paused
-                  disabled
-                  onComplete={noMotion}
-                  onReplay={noMotion}
-                  fallback={<AppText>{lesson.object}</AppText>}
+          .map((lesson) => {
+            const animal = localRecognitionItem(lesson.itemId);
+            return (
+              <Card
+                key={lesson.id}
+                padding="lg"
+                variant={selection.lesson.id === lesson.id ? "subtle" : "surface"}
+              >
+                <View style={{ alignItems: "center" }}>
+                  {animal ? (
+                    <Image
+                      accessible={false}
+                      source={animal.illustration}
+                      contentFit="contain"
+                      style={{ width: 136, height: 136 }}
+                    />
+                  ) : (
+                    <SemanticIllustration
+                      size={136}
+                      animation={illustrationAnimations[lesson.itemId]!}
+                      paused
+                      disabled
+                      onComplete={noMotion}
+                      onReplay={noMotion}
+                      fallback={<AppText>{lesson.object}</AppText>}
+                    />
+                  )}
+                </View>
+                <AppText variant="cardTitle">{lesson.title}</AppText>
+                <AppText variant="labelStrong">{learningGoals[lesson.goal].title}</AppText>
+                <AppText>{learningGoals[lesson.goal].purpose}</AppText>
+                <AppText color="muted">{lesson.preparation}</AppText>
+                <AppText variant="caption" color="muted">
+                  {lesson.context} Hai hoạt động ngắn, không chấm điểm.
+                </AppText>
+                {selection.recommendations[lesson.id] &&
+                !deferredSuggestions.includes(lesson.id) ? (
+                  <>
+                    <AppText variant="labelStrong">
+                      {selection.recommendations[lesson.id]!.title}
+                    </AppText>
+                    <AppText color="muted">{selection.recommendations[lesson.id]!.reason}</AppText>
+                    <KidButton
+                      label={`Để gợi ý cho bài ${lesson.title} lúc khác`}
+                      variant="plain"
+                      onPress={() => setDeferredSuggestions((previous) => [...previous, lesson.id])}
+                    />
+                  </>
+                ) : null}
+                <KidButton
+                  label={
+                    selection.lesson.id === lesson.id ? "Đang chọn" : `Chọn bài ${lesson.title}`
+                  }
+                  selected={selection.lesson.id === lesson.id}
+                  icon={
+                    selection.lesson.id === lesson.id ? (
+                      <Check size={20} color={colors.onPrimary} />
+                    ) : undefined
+                  }
+                  disabled={
+                    !dashboard.selected ||
+                    dashboard.loading ||
+                    Boolean(dashboard.error) ||
+                    selection.loading ||
+                    selection.saving
+                  }
+                  onPress={() => void choose(lesson.id)}
                 />
-              </View>
-              <AppText variant="cardTitle">{lesson.title}</AppText>
-              <AppText variant="labelStrong">{learningGoals[lesson.goal].title}</AppText>
-              <AppText>{learningGoals[lesson.goal].purpose}</AppText>
-              <AppText color="muted">{lesson.preparation}</AppText>
-              <AppText variant="caption" color="muted">
-                {lesson.context} Hai hoạt động ngắn, không chấm điểm.
-              </AppText>
-              {selection.recommendations[lesson.id] && !deferredSuggestions.includes(lesson.id) ? (
-                <>
-                  <AppText variant="labelStrong">
-                    {selection.recommendations[lesson.id]!.title}
-                  </AppText>
-                  <AppText color="muted">{selection.recommendations[lesson.id]!.reason}</AppText>
-                  <KidButton
-                    label={`Để gợi ý cho bài ${lesson.title} lúc khác`}
-                    variant="plain"
-                    onPress={() => setDeferredSuggestions((previous) => [...previous, lesson.id])}
-                  />
-                </>
-              ) : null}
-              <KidButton
-                label={selection.lesson.id === lesson.id ? "Đang chọn" : `Chọn bài ${lesson.title}`}
-                selected={selection.lesson.id === lesson.id}
-                icon={
-                  selection.lesson.id === lesson.id ? (
-                    <Check size={20} color={colors.onPrimary} />
-                  ) : undefined
-                }
-                disabled={
-                  !dashboard.selected ||
-                  dashboard.loading ||
-                  Boolean(dashboard.error) ||
-                  selection.loading ||
-                  selection.saving
-                }
-                onPress={() => void choose(lesson.id)}
-              />
-            </Card>
-          ))
+              </Card>
+            );
+          })
       ) : (
         <Card>
           <AppText>Thư viện bài học đang chờ nội dung được chuẩn bị và kiểm tra.</AppText>

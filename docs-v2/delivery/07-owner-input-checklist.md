@@ -1,6 +1,6 @@
 # Thông tin owner cần bổ sung — Store Release v1.0
 
-> C50 owner amendment 2026-11-05 — Đã chốt reset 00:00 Asia/Ho_Chi_Minh, năm bộ free hiện có, trial không tạo bộ, hủy quà chưa nhận khi reset, nhập giới tính cùng tên, đồng bộ cùng phiên giữa thiết bị và chỉ quà mới/khóa loại hết/hiển thị remaining count. AI khoảng năm từ theo gợi ý parent. C50-D03 quota/fee/provider/dispatcher và policy sửa giới tính đã nhập còn mở; xem bảng quyết định trong C50. PRD-TBD-08 chặn AI production; không chặn các phase độc lập.
+> C50 owner amendment 2026-11-05 — Đã chốt reset 00:00 Asia/Ho_Chi_Minh, năm bộ free hiện có, trial không tạo bộ, hủy quà chưa nhận khi reset, nhập giới tính cùng tên, đồng bộ cùng phiên giữa thiết bị và chỉ quà mới/khóa loại hết/hiển thị remaining count. AI khoảng năm từ theo gợi ý parent. Owner ngày 2026-11-30 cho phép phụ huynh sửa giới tính đã lưu theo PRD-ACC-003. C50-D03 quota/fee/provider/dispatcher còn mở; xem bảng quyết định trong C50. PRD-TBD-08 chặn AI production; không chặn các phase độc lập.
 
 Cập nhật: 2026-10-12. Trạng thái: `Pending owner input`.
 

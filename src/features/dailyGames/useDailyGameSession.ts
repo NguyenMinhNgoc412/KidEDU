@@ -6,6 +6,7 @@ import { createLocalApiClient } from "@/api/localClient";
 import { localFixtureEnabled } from "@/features/lessonRuntime/fixtureBoundary";
 import { useDailyGameRepository } from "./DailyGameRuntimeProvider";
 import { localDailyPreparation } from "./localPreparationBoundary";
+import { prepareLocalListening } from "./localListeningAudio";
 import { prepareWordArtwork } from "@/features/practice/prepareWordArtwork";
 import type { DailyGameLocalState, DailyGameSessionCoordinator } from "./sessionCoordinator";
 import { dailyGamePhase, type DailyGameAction } from "./sessionEngine";
@@ -49,7 +50,13 @@ export function useDailyGameSession({
     const created = runtime.createSession(
       childId,
       getApi,
-      localDailyPreparation(getApi, assertIdentity, undefined, prepareWordArtwork)
+      localDailyPreparation(
+        getApi,
+        assertIdentity,
+        undefined,
+        prepareWordArtwork,
+        prepareLocalListening
+      )
     );
     setHandle({ runtime, coordinator: created });
     return () => {

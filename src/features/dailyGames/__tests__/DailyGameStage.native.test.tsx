@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { fireEvent, render, waitFor } from "@testing-library/react-native";
 import { DailyGameStage } from "../DailyGameStage";
-import { localPreviewPlan as plan, previewTargets } from "../localPreviewPlan";
+import { animalPreviewPlan as plan, previewTargets } from "../localPreviewPlan";
 import { advanceDailyGame, initialDailyGameCheckpoint } from "../sessionEngine";
 jest.mock("@/data/queries", () => ({
   useLearningSettingsQuery: () => ({ data: { reinforcementEnabled: false } })
@@ -100,3 +100,5 @@ it("does not move a shadow while paused", async () => {
   expect(screen.getByTestId(`drag-${id}`)).toBeTruthy();
   expect(screen.getByText("Màn 1/2")).toBeTruthy();
 });
+
+jest.mock("expo-audio", () => ({ preload: jest.fn().mockResolvedValue(undefined) }));

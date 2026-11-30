@@ -12,7 +12,7 @@ export class SubscriptionService {
     const projection = await this.repository.getForAccount(accountId);
     const access = evaluateEntitlement(projection, now);
     return {
-      state: projection?.state ?? "none",
+      state: projection?.state ?? ("none" as const),
       version: projection?.version ?? 0,
       effectiveUntil: projection?.effectiveUntil ?? null,
       accessUntil: access.effectiveUntil,

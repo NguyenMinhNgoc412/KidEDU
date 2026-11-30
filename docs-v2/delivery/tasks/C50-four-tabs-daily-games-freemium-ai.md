@@ -34,7 +34,7 @@ Owner amendment 2026-11-06: **hoãn AI, tiếp tục toàn bộ phần ngoài AI
 | C50-D02 | Approved: free gồm năm bộ hiện có `deck-family`, `deck-needs`, `deck-objects`, `deck-animals`, `deck-actions`; trial không tạo bộ thủ công/AI. Target mapping giữ snapshot hiện tại, không tự cấp nội dung mới.                                                                                  | Owner 2026-11-05                                   |
 | C50-D03 | Partially decided: khoảng năm từ; owner 2026-11-06 chọn Gemini AI Studio free cho test nội bộ synthetic, GPT-5.6 Luna cho phát hành sau quality/privacy review. Đề xuất 20 drafts/tháng paid, $5 API/tháng, một retry và không SKU lẻ chưa ghi approved; retention/dispatcher vẫn mở.            | Product + Tech, trước P8/P9 production             |
 | C50-D04 | Approved: đến reset chưa nhận quà thì hủy, kể cả local completion chưa sync. Server-confirmed receipt giữ nguyên; retry không phát lại quà và không tin client timestamp.                                                                                                                        | Owner 2026-11-05                                   |
-| C50-D05 | Approved new profile: nhập giới tính cùng tên con, không suy từ tên. Hồ sơ cũ null không tự backfill; cần parent nhập trước quà mới, inventory cũ giữ nguyên. Chính sách sửa giới tính đã nhập còn cần quyết định trước mutation tương ứng.                                                      | Owner 2026-11-05; correction policy còn mở         |
+| C50-D05 | Approved new profile: nhập giới tính cùng tên con, không suy từ tên. Hồ sơ cũ null không tự backfill; cần parent nhập trước quà mới, inventory cũ giữ nguyên. Phụ huynh được sửa giới tính đã lưu. Xem PRD-ACC-003 về quà.                                                                       | Owner 2026-11-05 và 2026-11-30                     |
 | C50-D06 | Approved: thiết bị đồng bộ và tiếp tục cùng phiên, không thêm lượt; reset game lúc 00:00. Implementation giữ quota/content của phiên, entitlement vẫn kiểm boundary; không kéo expiry store tới midnight. Đồng bộ optimistic revision chống ghi đè checkpoint mới; reset không mở round cũ tiếp. | Owner 2026-11-05 + existing entitlement invariants |
 | C50-D07 | Approved: chỉ nhận món mới, khóa loại hết và hiển thị số quà còn lại. Giữ bốn hộp, pool nhỏ có thể lặp candidate nhưng claim một món; hết cả hai vẫn chơi. Bổ sung catalog sau bằng immutable release, không tự tạo quà đã duyệt.                                                                | Owner 2026-11-05                                   |
 
@@ -409,3 +409,60 @@ Implements: `PRD-GAME-003`, `PRD-NFR-002`, `TA-ADR-008`; dependencies: local dai
 - Acceptance/evidence: full 390px browser flow through five shadow rounds, listening, memory, automatic completion, reward and return passed. Resource Timing recorded 12 artwork resources and **0 late transfer bytes** after the first board. No activity-loop API/scroll/errors. This measures transfer behavior, not a native frame-time or decode benchmark. First preparation still downloads the corpus; no raster compression or new artwork was introduced.
 - Verification: TypeScript and scoped ESLint passed; Node boundary/cache tests **2 suites/6 tests**, native **12 suites/54 tests** passed. Coverage includes failed media/retry, unique assets, shared concurrent web fetch and identity change while preparing. Physical Android/iOS cold-cache and low-memory performance remain to be measured.
 - Migration/rollback: no schema/backend/API/dependency migration. Revert the artwork adapters/preparation wiring and renderer source changes without deleting session/checkpoint/inventory data. Mobile spec/README/changelog updated; no product or architecture decision change. AI, production signed/encrypted content activation and store release evidence remain outside this fix.
+
+## 27. P7 — Bản nháp bộ học thủ công trên local
+
+- Implements: `PRD-SUB-006`, `TA-ADR-025`, `TA-ADR-026`. Phụ thuộc xác thực parent, family membership và entitlement projection hiện có.
+- API local cho phép liệt kê, tạo, đọc JSON, sửa và xóa bản nháp văn bản theo gia đình. Tạo và sửa yêu cầu paid còn hiệu lực. Family membership được kiểm qua account đã xác thực. Sau expiry, gia đình vẫn đọc JSON và xóa được bản nháp.
+- UUID do caller cấp cho lần tạo; retry cùng nội dung khi bản nháp vẫn ở revision 1 trả về cùng bản nháp. Sửa và xóa dùng optimistic revision. Xóa bỏ nội dung và giữ tombstone để retry cũ không tạo lại dữ liệu.
+- Migration additive `20261130000000_custom_library_drafts`. Rollback bằng cách gỡ route/module hoặc chạy ngoài `APP_ENV=local`; giữ bảng và dữ liệu. Không áp migration lên môi trường deploy trong lát này.
+- Ngoài lát này: UI Parent Gate và export tệp, staging media, mapping activity, preview/approve, readiness, private signed/encrypted pack, AI và các gate triển khai. C50 P7 tiếp tục In progress.
+- Kiểm thử HTTP với Nest/Fastify và PostgreSQL 16 tách riêng: áp đủ chín migration, free/trial bị chặn, tạo lặp giữ một bản nháp, caller ngoài gia đình không đọc được, hai chỉnh sửa cùng revision chỉ có một lần commit, hết hạn vẫn đọc/xóa, production guard trả 404.
+- Hồi quy theo skill `tdd`, qua HTTP trên PostgreSQL local: lặp POST sau DELETE phải trả 409, GET vẫn trả 404. Khi tạm đổi DELETE sang xóa hẳn hàng, test đỏ đúng vì POST trả 201. Bản thay đổi giả lập đã được gỡ.
+
+## 28. Sửa giới tính hồ sơ theo C50-D05
+
+Implements: `PRD-ACC-003`, `PRD-REWARD-002..003`, `TA-ADR-025`. Dùng Family API có kiểm membership, revision và màn Hồ sơ của con sau Parent Gate.
+
+- Chọn rõ Bé trai/Bé gái và lưu vào hồ sơ. Giá trị null vẫn bị từ chối. Cập nhật với revision cũ vẫn yêu cầu tải lại.
+- Đặt trước quà mới dùng giới tính hiện tại. Đặt trước đã tạo giữ nhóm và ứng viên cũ. Không thay đổi phiên chơi hoặc quà đã nhận.
+- Không cần migration. Revert UI/API để quay lại luồng cũ và giữ giá trị hồ sơ đã lưu. Ngoài phạm vi là đổi catalog, quota, game reset và deploy.
+- Kiểm thử API hồ sơ 7 ca và tích hợp PostgreSQL local 4 ca, gồm sửa giá trị đã lưu, xung đột revision, ownership, recovery hộp quà và inventory sau sửa giới tính. Hai suite component native đạt 4 ca, gồm chọn giới tính và tải lại sau xung đột.
+
+## 29. Điều chỉnh giao diện theo khảo sát ứng dụng
+
+Implements: `PRD-NAV-001`, `PRD-GAME-004`, `PRD-REWARD-003`, `TA-ADR-008`. Dùng Gentle Growth, ảnh mặc định đã có, bài local và Parent Gate hiện hành.
+
+- Tập nói ưu tiên ảnh bài hôm nay, mục tiêu và nút bắt đầu. Chọn chủ đề mở năm bộ mẫu trong local, đi qua Parent Gate đến danh sách bài lọc theo nội dung hiện có. Chủ đề chưa có bài ghi rõ trạng thái. Hướng dẫn chuẩn bị, nhận xét và chuyển giao vẫn ở các bước tương ứng trong phiên.
+- Trò chơi làm rõ trạng thái đã chơi trong ngày. Bộ sưu tập đưa quà vừa nhận lên đầu nếu nhận diện được hình, có lối về Trò chơi khi chưa sở hữu quà. Màn Phụ huynh ưu tiên hồ sơ đang xem và bước kế tiếp, gom chỉnh hồ sơ và kế hoạch thành các hàng thao tác.
+- Typecheck, lint theo phạm vi và 6 ca component game hub đạt. Chromium synthetic 320/390px kiểm tra nút bắt đầu, năm chủ đề, địa chỉ Parent Gate, quay về, hub trò chơi, album trống/có quà và đổi hồ sơ. Chưa kiểm chữ lớn hoặc thiết bị thật.
+- Không đổi cấp quyền, quota, API hoặc schema. Không cần migration. Hoàn tác các component và route trình bày để giữ dữ liệu. Nội dung mẫu còn thiếu theo chủ đề, audio tiếng Việt đã duyệt và production activation thuộc các lát sau.
+
+## 30. Từ vựng ứng viên và đợt thử Động vật quen thuộc
+
+Implements: `PRD-ACT-002`, `PRD-GAME-003`, `TA-ADR-008`, `TA-ADR-024`. Phụ thuộc danh sách từ owner cung cấp, media fixture, Lesson Catalog, Daily Content Gateway và kiểm quyền local hiện có.
+
+- Nhập nguyên danh sách 640 mục thuộc 32 chủ đề vào [catalog ứng viên](../../../content-candidates/vocabulary-v1/catalog.json). Level chỉ lưu nguồn biên soạn. Không phân bài hoặc kết luận năng lực theo tuổi. Chủ đề tiếng Anh giữ nhãn gốc và chỉ có audio từ nghĩa tiếng Việt để rà.
+- Dùng eSpeak NG 1.51 offline cho bản nghe rà nội dung. 631 WAV ứng viên bao phủ cả 640 mục, dùng chung khi nội dung đọc trùng. Asset local có 16 từ nghe chọn và 20 câu “Tìm hình con…”. Cả 20 bài Động vật quen thuộc, với 17 hình mới và 3 hình tái sử dụng, đi qua luồng chuẩn bị media hiện có và giữ bước phụ huynh luyện trong sinh hoạt.
+- Bản thử game và phiên full local mới dùng hình động vật trong nghe chọn và tìm đôi. Giữ bóng khuyết theo contour hiện có. Phiên daily đã pin v1 vẫn mở được. Số lượt/ngày, độ dài basic/full, năm bộ free phát hành và quyền nhận quà giữ theo C50. Audio tải trước khi mở board, do người dùng bấm phát và dừng khi rời màn hoặc đưa app về nền.
+- Typecheck mobile, ESLint theo phạm vi, Node 17 ca, native 9 ca và API 35 ca đạt. Kiểm tra gateway local basic/full và từ chối production đạt. Chromium 390px synthetic đi được từ Chọn chủ đề đến bài vịt và nút phát mẫu, đồng thời hoàn tất bóng khuyết, phát cả năm âm thanh ở trò nghe, qua tìm đôi. Typecheck API toàn repo còn vướng hai module custom-library thiếu trong checkout, trước khi thay đổi này.
+- Không cần migration hoặc deploy. Khi hoàn tác UI/API, giữ hỗ trợ đọc plan v2 cho phiên đã pin đến khi kết thúc. Hình và audio mới là tài liệu rà duyệt, chưa dùng phát hành. Các mục còn thiếu ảnh hoặc hoạt động được giữ trong danh mục biên soạn.
+
+## 31. Hình và bài nhận biết Trái cây và rau củ trên local
+
+Implements: `PRD-ACT-002`, `PRD-NAV-001`, `TA-ADR-008`, `TA-ADR-024`. Phụ thuộc danh mục ứng viên, Parent Gate và chuẩn bị media của mục 30.
+
+- 20 ảnh minh họa và 20 câu lệnh nghe gắn với 20 bài Nhận biết. Màn Tập nói có lối chọn chủ đề local. Bài hôm nay, màn chọn bài và bước chuẩn bị hiển thị hình phù hợp. Bài chơi dùng ba hình cùng nhóm và có gợi ý luyện trong sinh hoạt.
+- Dùng lại ranh giới chuẩn bị hình/audio và xác thực hồ sơ. Mục tiêu và media đang phát được giữ theo phiên. Giọng tổng hợp và ảnh là fixture cần duyệt trước khi phát hành.
+- Không migration. Nếu hoàn tác, gỡ lối vào chủ đề và giữ reader cho phiên mẫu đã lưu cho đến khi kết thúc. Không đổi game, quota, quyền free phát hành hoặc deploy.
+- Kiểm tra ảnh đối chiếu đủ 20 mục, 20 WAV đọc được. Typecheck, ESLint theo phạm vi, 5 ca mobile và 16 ca API đạt. Chromium 390px với API giả lập mở chủ đề, chọn Cam và vào bài có nút phát lại mẫu. Chưa kiểm trên thiết bị thật.
+
+## 32. Hoàn tất 30 chủ đề từ vựng mở rộng trên local
+
+Implements: `PRD-ACT-002`, `PRD-NAV-001`, `TA-ADR-008`, `TA-ADR-024`. Dựa trên catalog và ranh giới fixture ở các mục 30–31.
+
+- Nối 600 mục thành 600 bài Nhận biết, mỗi bài có một câu lệnh nghe, ba lựa chọn cùng chủ đề và gợi ý luyện với người lớn. Tổng danh mục là 32 chủ đề, 640 từ. Chủ đề tiếng Anh trong nguồn hiển thị theo nghĩa tiếng Việt và phát câu lệnh tiếng Việt.
+- 510 ảnh từ atlas ImageGen và 90 minh họa chính xác dựng bằng script. Đối chiếu thứ tự và ngữ nghĩa theo từng bảng ảnh, sửa mép crop và các ví dụ lịch, mệnh giá, dấu thanh và quan hệ từ.
+- Mở qua Tập nói → Chọn chủ đề → Xem các chủ đề mở rộng. Chọn bài qua Parent Gate và chuẩn bị audio/ảnh trước khi học. Registry sinh từ catalog chỉ lấy nhóm đủ 20 ảnh và 20 WAV. Giữ quyền và phạm vi năm bộ free đã duyệt.
+- Kiểm tra dữ liệu xác nhận 600 ID bài, 600 JPEG khác nhau và 600 WAV PCM mono đọc được. Các clip dài 1,03–2,17 giây. Test graph hiện có kiểm toàn bộ lesson fixtures. Chạy pnpm check đạt 404 ca Node và 55 ca component native. Chromium synthetic 320/390px mở danh mục 30 chủ đề, chọn bài đại diện Màu sắc, Khoa học, An toàn và Nghĩa tiếng Việt, rồi phát được câu lệnh. Duy trì kiểm tra contour đúng với tập mục tiêu Tìm bóng. Chưa kiểm thiết bị thật.
+- Không migration, deploy hoặc thay phiên daily game. Để hoàn tác giao diện, gỡ lối vào chủ đề và giữ registry/media cho phiên đang dở. Phát hành chính thức cần review ảnh, phát âm và độ phù hợp hoạt động.

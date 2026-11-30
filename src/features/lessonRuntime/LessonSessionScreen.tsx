@@ -1,3 +1,5 @@
+import { Image } from "expo-image";
+import { localRecognitionItem } from "./localRecognitionVocabulary";
 import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
 import { ArrowLeft, ArrowRight, Check, Leaf, Pause, Users } from "lucide-react-native";
 import { useEffect, useState } from "react";
@@ -406,16 +408,25 @@ export function LessonSessionScreen() {
               <GuidedActivityStage activity={activity} paused={!active || runtime.busy} />
             ) : (
               <View style={styles.picture}>
-                <SemanticIllustration
-                  key={`${session?.index}-${phase === "presenting"}`}
-                  size={Math.min(240, width - 100)}
-                  animation={illustrationAnimations[lesson.itemId]!}
-                  paused={phase !== "presenting"}
-                  disabled={phase !== "presenting"}
-                  onComplete={completeIllustration}
-                  onReplay={completeIllustration}
-                  fallback={<AppText variant="screenTitle">{lesson.object}</AppText>}
-                />
+                {localRecognitionItem(lesson.itemId) ? (
+                  <Image
+                    accessible={false}
+                    source={localRecognitionItem(lesson.itemId)?.illustration}
+                    contentFit="contain"
+                    style={{ width: Math.min(240, width - 100), aspectRatio: 1 }}
+                  />
+                ) : (
+                  <SemanticIllustration
+                    key={`${session?.index}-${phase === "presenting"}`}
+                    size={Math.min(240, width - 100)}
+                    animation={illustrationAnimations[lesson.itemId]!}
+                    paused={phase !== "presenting"}
+                    disabled={phase !== "presenting"}
+                    onComplete={completeIllustration}
+                    onReplay={completeIllustration}
+                    fallback={<AppText variant="screenTitle">{lesson.object}</AppText>}
+                  />
+                )}
               </View>
             )}
             {!childGame ? (
@@ -428,7 +439,9 @@ export function LessonSessionScreen() {
                       ? "Cùng chơi và chờ phản hồi ngôn ngữ/giao tiếp của con; thử với người và đồ thật khi phù hợp."
                       : phase === "waiting"
                         ? "Chờ phản hồi của con theo hướng dẫn bài học."
-                        : `Cùng con dùng ${lesson.object} thật, ngay bên cạnh bạn.`}
+                        : activity?.type === "recognition"
+                          ? "Cùng con nghe và nhìn hình. Chờ con chỉ hoặc chọn."
+                          : `Cùng con dùng ${lesson.object} thật, ngay bên cạnh bạn.`}
               </AppText>
             ) : null}
           </View>

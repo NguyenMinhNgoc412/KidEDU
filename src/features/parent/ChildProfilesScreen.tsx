@@ -87,11 +87,7 @@ function ProfileForm({
         maxLength={80}
         editable={!busy}
       />
-      {child.gender ? (
-        <AppText>Giới tính: {child.gender === "boy" ? "Bé trai" : "Bé gái"}</AppText>
-      ) : (
-        <ChildGenderField value={gender} onChange={setGender} disabled={busy} />
-      )}
+      <ChildGenderField value={gender} onChange={setGender} disabled={busy} />
       {message ? <AppText accessibilityLiveRegion="polite">{message}</AppText> : null}
       {conflict ? (
         <KidButton label="Tải hồ sơ mới nhất" onPress={() => void refresh()} />

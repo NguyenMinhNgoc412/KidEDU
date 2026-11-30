@@ -36,3 +36,5 @@ it("requires the parent gate before rendering a local preview", async () => {
   );
   expect(screen.queryByText("Bản thử ba trò chơi")).toBeNull();
 });
+
+jest.mock("expo-audio", () => ({ preload: jest.fn().mockResolvedValue(undefined) }));

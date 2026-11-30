@@ -1,0 +1,28 @@
+# Từ vựng ứng viên KidEDU
+
+Danh mục lưu 640 mục nguồn thuộc 32 chủ đề. Giữ nguyên cách ghi, thứ tự và nhóm trong tệp owner cung cấp. Mỗi mục có ID theo vị trí nguồn và đường dẫn tới WAV đọc mẫu. Có 631 WAV vì các mục có cùng nội dung đọc dùng chung tệp. Hai từ giống chữ ở các chủ đề khác nhau vẫn có ID riêng và cần duyệt theo ngữ cảnh. Hai mươi mục tiếng Anh dùng âm thanh đọc nghĩa tiếng Việt để rà nội dung.
+
+## Đợt thử Động vật quen thuộc
+
+- Cả 20 mục có ảnh và bài Nhận biết local. Dùng lại ảnh chó, mèo, gà có sẵn. 17 ảnh mới do ImageGen tạo, xuất JPEG 512 × 512 từ các ô minh họa.
+- Bản thử trò chơi và phiên full local mới dùng vịt, lợn, bò và thỏ trong phần nghe chọn hoặc tìm đôi. Âm thanh từ đơn đã được bổ sung cho các từ của game local. Thiết kế bóng khuyết dùng các đường bao có sẵn.
+- 36 clip local gồm 16 từ của game và 20 câu lệnh cho bài học. File WAV ngoài thư mục assets là tài liệu biên soạn và không được app import.
+
+## Đợt thử Trái cây và rau củ
+
+- Cả 20 mục có ảnh ImageGen JPEG 512 × 512, một bài Nhận biết và một câu lệnh nghe local.
+- Mở qua Tập nói → Chọn chủ đề → Trái cây và rau củ. Mỗi bài có ba lựa chọn cùng chủ đề và một gợi ý luyện với người lớn trong sinh hoạt.
+- Tổng số clip local sau hai đợt là 56. Chủ đề mới chỉ xuất hiện ở bản thử local và chưa được thêm vào phạm vi năm bộ free phát hành.
+
+## Hoàn tất danh mục local
+
+- Đã nối 30 chủ đề mở rộng, mỗi chủ đề 20 bài Nhận biết. Toàn bộ danh sách hiện có 32 chủ đề, 640 từ. Đường dẫn là Tập nói → Chọn chủ đề → Xem các chủ đề mở rộng.
+- 600 ảnh bổ sung ở dạng JPEG RGB 400 × 400. Trong đó 510 ảnh cắt từ 26 atlas ImageGen đã đối chiếu theo từng mục, 90 hình được dựng chính xác bằng script cho màu, hình, số, vị trí và các ví dụ cần chữ hoặc con số cụ thể. [Nguồn atlas](./atlas-provenance.json).
+- Bản local có thêm 600 câu lệnh tổng hợp, tổng cộng 656 clip local gồm 640 câu lệnh bài học và 16 từ của trò chơi. 631 WAV biên soạn giữ riêng.
+- `build-diagrams.py` dựng ảnh quy tắc. `build-local-topics.py --atlas topic-NN <png>` tách atlas. Chạy `build-local-topics.py` để đồng bộ catalog và registry sau khi xác nhận đủ ảnh, WAV. Cần Python 3.10+ và Pillow cho bước ảnh.
+
+## Tái tạo âm thanh
+
+Chạy `python3 content-candidates/vocabulary-v1/build-audio.py` từ thư mục gốc với eSpeak NG 1.51 đã cài. Script dùng giọng tiếng Việt `vi`, tốc độ 140, mono PCM WAV. File đã có được kiểm tra thay vì ghi đè. Để thay giọng hoặc câu lệnh, tạo bản ứng viên mới có provenance tương ứng.
+
+Ảnh mới và giọng tổng hợp là dữ liệu kiểm thử local. Trước khi phát hành cần owner duyệt ngữ nghĩa và hình, nghe rà tiếng Việt và xác nhận sẵn sàng theo hoạt động. Hình và câu lệnh đều ở trạng thái ứng viên. Duyệt từng ảnh, phát âm và tình huống trước khi dùng làm nội dung phát hành.

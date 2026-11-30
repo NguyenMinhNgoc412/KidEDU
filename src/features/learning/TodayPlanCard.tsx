@@ -1,7 +1,10 @@
+import { localRecognitionItem } from "@/features/lessonRuntime/localRecognitionVocabulary";
 import { useRouter } from "expo-router";
 import { View } from "react-native";
-import { Leaf, ArrowRight } from "lucide-react-native";
-import { colors } from "@/theme";
+import { Leaf } from "lucide-react-native";
+import { Image } from "expo-image";
+import { bundledDefaultMedia } from "@/data/defaultMediaRegistry";
+import { colors, radii } from "@/theme";
 
 import { AppText } from "@/components/AppText";
 import { Card } from "@/components/Card";
@@ -17,6 +20,11 @@ export function TodayPlanCard() {
   const selection = useLessonSelection(dashboard.selected?.id);
   const router = useRouter();
   const items = dashboard.plan?.document?.items ?? [];
+  const cover = bundledDefaultMedia.find(
+    (item) => item.itemId === selection.lesson.itemId && item.role === "illustration"
+  );
+  const illustration =
+    localRecognitionItem(selection.lesson.itemId)?.illustration ?? cover?.asset.module;
   if (localFixtureEnabled() && dashboard.selected && !dashboard.loading && !dashboard.error) {
     return (
       <Card padding="lg" variant="subtle" style={{ gap: 16 }}>
@@ -26,23 +34,25 @@ export function TodayPlanCard() {
             Bài hôm nay
           </AppText>
         </View>
-        <AppText variant="screenTitle">{selection.lesson.title}</AppText>
-        <AppText color="muted">
-          {learningGoals[selection.lesson.goal].purpose} Sau đó thử trong sinh hoạt hằng ngày.
-        </AppText>
-        <View style={{ flexDirection: "row", gap: 12, flexWrap: "wrap" }}>
-          <AppText variant="caption" color="primary">
-            01 · Luyện cùng con
-          </AppText>
-          <ArrowRight size={16} color={colors.primary} />
-          <AppText variant="caption" color="primary">
-            02 · Trong sinh hoạt
-          </AppText>
-        </View>
+        {illustration ? (
+          <Image
+            accessible={false}
+            source={illustration}
+            contentFit="contain"
+            style={{
+              width: "100%",
+              height: 176,
+              borderRadius: radii.lg,
+              backgroundColor: colors.surface
+            }}
+          />
+        ) : null}
+        <AppText variant="sectionTitle">{selection.lesson.title}</AppText>
+        <AppText color="muted">{learningGoals[selection.lesson.goal].title}</AppText>
         <KidButton
           fullWidth
           size="lg"
-          label="Mở bài hôm nay"
+          label="Bắt đầu cùng con"
           disabled={selection.loading || selection.error}
           onPress={() =>
             router.push({

@@ -108,7 +108,7 @@ Trước khi tạo hồ sơ trẻ hoặc upload family media, phụ huynh phải
 
 ### `PRD-ACC-003` — Child profile (`Must`)
 
-Phụ huynh tạo, sửa và xóa hồ sơ trẻ gồm tên gọi trong app, năm/tháng sinh ở mức cần thiết, mục tiêu và thiết lập trải nghiệm. Theo C50-D05, khi nhập tên con phụ huynh nhập thêm giới tính phục vụ reward group; không suy diễn từ tên. Hồ sơ cũ thiếu field không tự backfill, giữ inventory cũ và yêu cầu parent bổ sung trước nhận quà mới. Policy sửa giới tính đã nhập còn tại C50-D05. Không bắt buộc nhập họ tên pháp lý, chẩn đoán hoặc hồ sơ y tế.
+Phụ huynh tạo, sửa và xóa hồ sơ trẻ gồm tên gọi trong app, năm/tháng sinh ở mức cần thiết, mục tiêu và thiết lập trải nghiệm. Theo C50-D05, khi nhập tên con phụ huynh nhập thêm giới tính phục vụ reward group; không suy diễn từ tên. Hồ sơ cũ thiếu field không tự backfill, giữ inventory cũ và yêu cầu parent bổ sung trước nhận quà mới. Phụ huynh có thể sửa giới tính đã lưu trong Hồ sơ của con. Giá trị mới áp dụng khi chọn nhóm cho đặt trước quà mới. Quà đã đặt trước và quà đã nhận vẫn được giữ. Không bắt buộc nhập họ tên pháp lý, chẩn đoán hoặc hồ sơ y tế.
 
 ### `PRD-ACC-004` — Parent Gate (`Must`)
 
@@ -549,7 +549,7 @@ Owner amendment 2026-11-06: hoàn tất tự ghi checkpoint/outbox và đồng b
 
 ### `PRD-REWARD-002` — Catalog theo giới tính hồ sơ
 
-Group cố định theo giới tính đã nhập; không suy từ tên và không thay bằng sở thích tự chọn. Mỗi nhóm 15–20 tranh, 3–4 chủ đề, 5–6 mảnh/tranh; tổng hai nhóm 30–40 tranh. Bé trai: siêu nhân, máy bay/tên lửa/vũ trụ; bé gái: công chúa, phòng bếp, bác sĩ. Sticker 3–4 chủ đề/group, 15–20 hình/bộ, có đồ vật trong nhà/động vật và siêu nhân/công chúa tương ứng. Chủ đề chung có thể reuse artwork. Asset có rights/provenance/review. Profile nhập giới tính theo PRD-ACC-003; giữ quà cũ, không tự đoán group khi thiếu field.
+Group của mỗi đặt trước mới được xác định theo giới tính hiện tại trong hồ sơ; không suy từ tên và không thay bằng sở thích tự chọn. Mỗi nhóm 15–20 tranh, 3–4 chủ đề, 5–6 mảnh/tranh; tổng hai nhóm 30–40 tranh. Bé trai: siêu nhân, máy bay/tên lửa/vũ trụ; bé gái: công chúa, phòng bếp, bác sĩ. Sticker 3–4 chủ đề/group, 15–20 hình/bộ, có đồ vật trong nhà/động vật và siêu nhân/công chúa tương ứng. Chủ đề chung có thể reuse artwork. Asset có rights/provenance/review. Profile nhập giới tính theo PRD-ACC-003; giữ quà cũ, không tự đoán group khi thiếu field.
 
 ### `PRD-REWARD-003` — Bộ sưu tập bền vững
 

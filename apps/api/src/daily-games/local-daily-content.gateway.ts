@@ -2,7 +2,7 @@ import { dailyGamePlanSchemaV1 } from "./daily-game.contract";
 import type { DailyContentGateway } from "./daily-content.gateway";
 
 /** Synthetic integration corpus, isolated from release IDs and publication. */
-export const LOCAL_DAILY_VERSION = "local_daily_integration_v1";
+export const LOCAL_DAILY_VERSION = "local_daily_integration_v2";
 const targets = [
   "bong",
   "gau",
@@ -26,6 +26,8 @@ export class LocalDailyContentGateway implements DailyContentGateway {
   }
   plan(tier: "basic" | "full") {
     const ids = tier === "basic" ? targets.slice(0, 5) : targets;
+    const animals = ["target_vit", "target_lon", "target_bo", "target_tho"];
+    const listening = tier === "basic" ? ids : [...ids.slice(0, 8), ...animals];
     return dailyGamePlanSchemaV1.parse({
       schemaVersion: 1,
       kind: "daily_game",
@@ -35,12 +37,16 @@ export class LocalDailyContentGateway implements DailyContentGateway {
         id: `shadow_${index}`,
         targetIds: [0, 1, 2].map((offset) => ids[(index * 2 + offset) % ids.length])
       })),
-      listenRounds: ids.map((targetId, index) => ({
+      listenRounds: listening.map((targetId, index) => ({
         id: `listen_${index}`,
         targetId,
-        optionTargetIds: [targetId, ids[(index + 1) % ids.length], ids[(index + 2) % ids.length]]
+        optionTargetIds: [
+          targetId,
+          listening[(index + 1) % listening.length],
+          listening[(index + 2) % listening.length]
+        ]
       })),
-      memoryTargetIds: ids.slice(0, 5)
+      memoryTargetIds: tier === "basic" ? ids.slice(0, 5) : [...animals, "target_meo"]
     });
   }
   rewards() {

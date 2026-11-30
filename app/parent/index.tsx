@@ -10,7 +10,7 @@ import {
   Settings,
   ShieldCheck
 } from "lucide-react-native";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 
 import { AppText } from "@/components/AppText";
@@ -49,6 +49,7 @@ export default function ParentHomeScreen() {
   const lock = useParentGateStore((state) => state.lock);
   const { signOut } = useAuth();
   const dashboard = useParentDashboard();
+  const [showProfiles, setShowProfiles] = useState(false);
   const latestObservation = dashboard.observations.find((item) => !item.supersededById);
 
   function exitParentArea() {
@@ -66,10 +67,7 @@ export default function ParentHomeScreen() {
         <View style={styles.header}>
           <View style={styles.titleBlock}>
             <AppText color="primary" variant="screenTitle">
-              Cùng con mỗi ngày
-            </AppText>
-            <AppText color="muted" variant="caption">
-              Kế hoạch, quan sát và nội dung gia đình ở một nơi
+              Phụ huynh
             </AppText>
           </View>
           <KidButton
@@ -94,12 +92,19 @@ export default function ParentHomeScreen() {
             HỒ SƠ ĐANG XEM
           </AppText>
           {dashboard.loading ? <AppText color="muted">Đang tải dữ liệu…</AppText> : null}
-          {dashboard.children.length ? (
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.childList}
-            >
+          {dashboard.selected ? (
+            <AppText variant="cardTitle">{dashboard.selected.displayName}</AppText>
+          ) : null}
+          {dashboard.children.length > 1 ? (
+            <KidButton
+              label={showProfiles ? "Thu gọn hồ sơ" : "Đổi hồ sơ"}
+              expanded={showProfiles}
+              variant="plain"
+              onPress={() => setShowProfiles((open) => !open)}
+            />
+          ) : null}
+          {showProfiles && dashboard.children.length > 1 ? (
+            <View style={styles.childList}>
               {dashboard.children.map((child) => {
                 const selected = dashboard.selected?.id === child.id;
                 return (
@@ -108,7 +113,10 @@ export default function ParentHomeScreen() {
                     accessibilityRole="button"
                     accessibilityLabel={`Xem hồ sơ ${child.displayName}`}
                     accessibilityState={{ selected }}
-                    onPress={() => dashboard.selectChild(child.id)}
+                    onPress={() => {
+                      dashboard.selectChild(child.id);
+                      setShowProfiles(false);
+                    }}
                     style={[styles.childChip, selected ? styles.childChipSelected : null]}
                   >
                     <AppText color={selected ? "onPrimary" : "primary"} variant="labelStrong">
@@ -117,16 +125,16 @@ export default function ParentHomeScreen() {
                   </Pressable>
                 );
               })}
-            </ScrollView>
-          ) : (
+            </View>
+          ) : dashboard.children.length === 0 ? (
             <AppText color="muted">
               {dashboard.error
                 ? "Không tải được hồ sơ."
                 : dashboard.loading
                   ? "Đang tải hồ sơ…"
-                  : "Chưa có hồ sơ trẻ trên server."}
+                  : "Chưa có hồ sơ của con."}
             </AppText>
-          )}
+          ) : null}
           {__DEV__ && dashboard.children.length === 0 ? (
             <KidButton
               label="Tạo hồ sơ thử trên server"
@@ -134,18 +142,11 @@ export default function ParentHomeScreen() {
               variant="plain"
             />
           ) : null}
-          {dashboard.selected ? (
-            <KidButton
-              label="Chỉnh hồ sơ"
-              variant="plain"
-              onPress={() => router.push("/parent/profiles")}
-            />
-          ) : null}
         </Card>
 
         <Card padding="lg" style={styles.overviewCard} variant="subtle">
           <AppText color="primary" variant="labelStrong">
-            KẾ HOẠCH HỌC
+            VIỆC NÊN LÀM TIẾP
           </AppText>
           {dashboard.plan?.document ? (
             <>
@@ -165,19 +166,10 @@ export default function ParentHomeScreen() {
                   : "Chưa có kế hoạch cho hồ sơ này."}
             </AppText>
           )}
-          <AppText color="muted" variant="caption">
-            Bài học chỉ bắt đầu sau khi quyền học và nội dung đã sẵn sàng.
-          </AppText>
           <KidButton
             label="Chọn bài cùng con"
             disabled={!dashboard.selected || dashboard.loading || Boolean(dashboard.error)}
             onPress={() => router.push("/parent/lessons")}
-          />
-          <KidButton
-            label="Kế hoạch Cùng luyện"
-            variant="plain"
-            disabled={!dashboard.selected}
-            onPress={() => router.push("/parent/practice")}
           />
         </Card>
 
@@ -232,6 +224,25 @@ export default function ParentHomeScreen() {
 
         {dashboard.selected ? (
           <LocalObservationsCard key={dashboard.selected.id} childId={dashboard.selected.id} />
+        ) : null}
+        {dashboard.selected ? (
+          <>
+            <AppText variant="cardTitle">Hồ sơ và kế hoạch</AppText>
+            <Card padding="none" style={styles.menuCard} variant="input">
+              <ParentMenuRow
+                icon={<Settings color={colors.primary} size={20} />}
+                iconBackground={colors.primarySoft}
+                label="Chỉnh hồ sơ"
+                onPress={() => router.push("/parent/profiles")}
+              />
+              <ParentMenuRow
+                icon={<Layers3 color={colors.primary} size={20} />}
+                iconBackground={colors.primarySoft}
+                label="Kế hoạch Cùng luyện"
+                onPress={() => router.push("/parent/practice")}
+              />
+            </Card>
+          </>
         ) : null}
         <AppText variant="cardTitle">Quản lý trên thiết bị</AppText>
 
@@ -364,13 +375,14 @@ const styles = StyleSheet.create({
   overviewCard: {
     gap: spacing[10]
   },
-  childList: { gap: spacing[8], paddingVertical: spacing[4] },
+  childList: { flexDirection: "row", flexWrap: "wrap", gap: spacing[8] },
   childChip: {
     borderColor: colors.primary,
     borderRadius: radii.full,
     borderWidth: 1,
     justifyContent: "center",
     minHeight: 44,
+    maxWidth: "100%",
     paddingHorizontal: spacing[16]
   },
   childChipSelected: { backgroundColor: colors.primary },

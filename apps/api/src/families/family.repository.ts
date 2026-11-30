@@ -149,10 +149,6 @@ export class FamilyRepository {
     }
   ) {
     const current = await this.getChild(accountId, childId);
-    // D05 only authorizes initial entry. Correction policy is still owner-gated.
-    if (input.gender !== undefined && current.gender != null && input.gender !== current.gender) {
-      throw new ConflictException("Giới tính đã được lưu. Không thể thay đổi trong thao tác này.");
-    }
     const birthYear = input.birthYear === undefined ? current.birthYear : input.birthYear;
     const birthMonth = input.birthMonth === undefined ? current.birthMonth : input.birthMonth;
     if (birthMonth !== null && birthYear === null) {

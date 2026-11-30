@@ -11,6 +11,8 @@ import { orderRecognitionOptions } from "@/features/practice/activityMedia";
 import { colors, radii } from "@/theme";
 import { dailyGamePhase, type DailyGameAction } from "./sessionEngine";
 import { memoryCardSize } from "./boardLayout";
+import { ListenPrompt } from "./ListenPrompt";
+import { localListeningSample } from "./localListeningAudio";
 import { ListenChoices } from "./ListenChoices";
 import { GameJourney } from "./GameJourney";
 
@@ -21,6 +23,7 @@ export function DailyGameStage({
   paused,
   onAction,
   onListen,
+  localAudio = false,
   availableHeight
 }: {
   plan: DailyGamePlanV1;
@@ -29,6 +32,7 @@ export function DailyGameStage({
   paused: boolean;
   onAction(action: DailyGameAction): void;
   onListen?(): void;
+  localAudio?: boolean;
   availableHeight?: number;
 }) {
   const phase = dailyGamePhase(plan, checkpoint);
@@ -144,6 +148,7 @@ export function DailyGameStage({
   }
   if (phase === "listen") {
     const round = plan.listenRounds[checkpoint.listenRoundIndex]!;
+    const source = localAudio ? localListeningSample(round.targetId) : undefined;
     const options = orderRecognitionOptions(
       round.optionTargetIds.map((id) => targets[id]!),
       round.id
@@ -155,7 +160,9 @@ export function DailyGameStage({
         <AppText color="muted">
           Lượt {checkpoint.listenRoundIndex + 1}/{plan.listenRounds.length}
         </AppText>
-        {onListen ? (
+        {source !== undefined ? (
+          <ListenPrompt key={`audio-${round.id}`} source={source} paused={paused} />
+        ) : onListen ? (
           <KidButton label="Nghe lại" onPress={onListen} disabled={paused} />
         ) : (
           <AppText>Người lớn đọc: {targets[round.targetId]!.label}</AppText>

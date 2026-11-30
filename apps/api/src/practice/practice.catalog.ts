@@ -191,6 +191,68 @@ export const practiceLessons = [
       preparation: "Một quả bóng phù hợp; tôn trọng cả Có lẫn Không.",
       activityType: "yes_no"
     },
+    ...(
+      [
+        ["cho", "chó"],
+        ["meo", "mèo"],
+        ["ga", "gà"],
+        ["vit", "vịt"],
+        ["ngan", "ngan"],
+        ["ngong", "ngỗng"],
+        ["lon", "lợn"],
+        ["bo", "bò"],
+        ["trau", "trâu"],
+        ["de", "dê"],
+        ["cuu", "cừu"],
+        ["ngua", "ngựa"],
+        ["tho", "thỏ"],
+        ["chuot", "chuột"],
+        ["chim_se", "chim sẻ"],
+        ["ca_vang", "cá vàng"],
+        ["buom", "bướm"],
+        ["ong", "ong"],
+        ["kien", "kiến"],
+        ["oc_sen", "ốc sên"]
+      ] as const
+    ).map(([key, label]) => ({
+      id: `fixture_lesson_animal_${key}`,
+      goalId: "recognition",
+      title: `Tìm hình con ${label}`,
+      itemId: `item-${key}`,
+      preparation: "Cùng con nhìn hình. Cho con nghe tên rồi chờ con chỉ hoặc chọn.",
+      activityType: "recognition"
+    })),
+    ...(
+      [
+        ["cam", "cam"],
+        ["tao", "táo"],
+        ["chuoi", "chuối"],
+        ["xoai", "xoài"],
+        ["dua_hau", "dưa hấu"],
+        ["nho", "nho"],
+        ["le", "lê"],
+        ["oi", "ổi"],
+        ["dua", "dứa"],
+        ["du_du", "đu đủ"],
+        ["dau_tay", "dâu tây"],
+        ["thanh_long", "thanh long"],
+        ["mit", "mít"],
+        ["bo_qua", "bơ"],
+        ["ca_rot", "cà rốt"],
+        ["khoai_tay", "khoai tây"],
+        ["ca_chua", "cà chua"],
+        ["bi_do", "bí đỏ"],
+        ["bap_cai", "bắp cải"],
+        ["dua_chuot", "dưa chuột"]
+      ] as const
+    ).map(([key, label]) => ({
+      id: `fixture_lesson_produce_${key}`,
+      goalId: "recognition",
+      title: `Tìm hình ${label}`,
+      itemId: `item-produce-${key}`,
+      preparation: "Cùng nhìn hình. Cho con nghe rồi chờ con chỉ hoặc chọn.",
+      activityType: "recognition"
+    })),
     {
       id: "fixture_lesson_visual_qa",
       goalId: "visual_qa",

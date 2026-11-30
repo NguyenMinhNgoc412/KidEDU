@@ -1,5 +1,9 @@
 # KidEDU Documentation v2
 
+[Đề xuất giao diện từ khảo sát ứng dụng liên quan](./design/05-ui-benchmark-and-redesign-proposal.md) ghi nguồn tham khảo và các lựa chọn cần duyệt.
+
+[Rà soát quy trình Store Release v1.0](./delivery/11-store-release-workflow-audit.md) ghi các phát hiện theo giai đoạn, kết quả kiểm tra local và quyết định còn mở.
+
 Recognition feedback: [C52 — two-sided fireworks and gentle shake](./delivery/tasks/C52-recognition-fireworks-and-gentle-shake.md), per owner request; short/silent, with static sensory fallback and unchanged progress authority.
 
 Game UI/UX: [C51 — hub and session polish](./delivery/tasks/C51-game-ui-ux-polish.md), with a three-game overview, session position and clearer memory-card states. Presentation only; C50 access/quota/reward boundaries remain unchanged.

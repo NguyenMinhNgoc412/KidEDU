@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- Metro requires static bundled asset paths. */
+import { dailyAnimalVocabulary } from "@/features/lessonRuntime/animalVocabulary";
 import type { IllustrationAnimation } from "@/data/illustrationAnimations";
 type GameArtwork = IllustrationAnimation & { columns: number; rows: number };
 const sheet = (itemId: string, source: number | string): GameArtwork => ({
@@ -12,6 +13,21 @@ const sheet = (itemId: string, source: number | string): GameArtwork => ({
   rows: 2
 });
 export const wordGameArtwork: Readonly<Record<string, GameArtwork>> = {
+  ...Object.fromEntries(
+    dailyAnimalVocabulary.map((animal) => [
+      animal.itemId,
+      {
+        itemId: animal.itemId,
+        label: animal.label,
+        source: animal.illustration,
+        frameCount: 1,
+        frameDurationMs: 400,
+        staticFrame: 0,
+        columns: 1,
+        rows: 1
+      }
+    ])
+  ),
   "item-bong": sheet(
     "item-bong",
     require("../../../assets/word-game-art/ball-v1.png") as number | string

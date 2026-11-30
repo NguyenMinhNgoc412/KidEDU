@@ -79,7 +79,7 @@ async function fixture(
   }
 }
 
-it("pins four boxes for a one-item pool and commits exactly one receipt across devices", async () =>
+it("keeps reserved boxes after a gender correction and commits one receipt across devices", async () =>
   fixture(async ({ accountId, childId, sessionId, outsiderId }) => {
     await expect(rewards.state(outsiderId, childId, sessionId, now)).rejects.toBeInstanceOf(
       NotFoundException
@@ -105,6 +105,7 @@ it("pins four boxes for a one-item pool and commits exactly one receipt across d
     await expect(
       rewards.reserve(accountId, childId, sessionId, "puzzle_piece", catalog, now)
     ).rejects.toBeInstanceOf(ConflictException);
+    await db.childProfile.update({ where: { id: childId }, data: { gender: "girl" } });
     const receipts = await Promise.all(
       [0, 1, 2, 3].map((index) => rewards.claim(accountId, childId, sessionId, index, now))
     );
@@ -116,7 +117,7 @@ it("pins four boxes for a one-item pool and commits exactly one receipt across d
     expect(await db.rewardInventory.count({ where: { childId } })).toBe(1);
     expect((await rewards.claim(accountId, childId, sessionId, 3, reset)).id).toBe(receipts[0]!.id);
     const inventory = await rewards.inventory(accountId, childId, catalog);
-    expect(inventory.remaining).toEqual({ sticker: 0, puzzle_piece: 1 });
+    expect(inventory.remaining).toEqual({ sticker: 1, puzzle_piece: 1 });
     expect(inventory.items[0]!.itemId).toBe("sticker_boy");
     const withoutCatalog = await rewards.inventory(accountId, childId);
     expect(withoutCatalog.items[0]!.itemId).toBe("sticker_boy");

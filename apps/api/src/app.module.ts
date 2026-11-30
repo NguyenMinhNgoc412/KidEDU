@@ -1,4 +1,6 @@
 import { Module } from "@nestjs/common";
+import { CustomLibraryDraftController } from "./custom-libraries/custom-library-draft.controller";
+import { CustomLibraryDraftService } from "./custom-libraries/custom-library-draft.service";
 
 import { HealthController } from "./health.controller";
 import { HealthService } from "./health.service";
@@ -35,6 +37,7 @@ import {
 @Module({
   controllers: [
     HealthController,
+    CustomLibraryDraftController,
     DailyGameController,
     PracticeController,
     MeController,
@@ -45,6 +48,7 @@ import {
   ],
   providers: [
     PrismaService,
+    CustomLibraryDraftService,
     DailyGameService,
     DailyGameRepository,
     DailyRewardRepository,

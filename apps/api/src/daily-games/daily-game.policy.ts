@@ -1,4 +1,8 @@
-import { evaluateEntitlement, type EntitlementProjection } from "../entitlement/entitlement.policy";
+import {
+  customAuthoringAllowed,
+  evaluateEntitlement,
+  type EntitlementProjection
+} from "../entitlement/entitlement.policy";
 
 // C50: PRD-GAME-001/002, PRD-REWARD-001, PRD-SUB-006, TA-ADR-025.
 // Call only after authentication/child ownership checks with a server-owned clock.
@@ -34,7 +38,7 @@ export function dailyGameAccess(projection: EntitlementProjection | null, server
   if (!Number.isFinite(serverNow.getTime())) throw new Error("Invalid server time");
   const access = evaluateEntitlement(projection, serverNow);
   const full = access.learningAllowed;
-  const paid = full && projection?.state !== "trial_active";
+  const paid = customAuthoringAllowed(full, projection?.state ?? "none");
   return {
     tier: full ? ("full" as const) : ("basic" as const),
     // Trial can use its full grant but never gains custom authoring.

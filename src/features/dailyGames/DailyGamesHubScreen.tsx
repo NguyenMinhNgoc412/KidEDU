@@ -32,7 +32,6 @@ export function DailyGamesHubScreen() {
   return (
     <Screen bottomBar={<ChildTabBar active="games" />}>
       <AppText variant="screenTitle">Trò chơi</AppText>
-      <AppText color="muted">Ba trò nhỏ, cùng con khám phá.</AppText>
       <Card padding="lg" style={styles.playCard}>
         <View
           style={styles.hero}
@@ -49,11 +48,11 @@ export function DailyGamesHubScreen() {
         </View>
         {completed ? (
           <>
-            <AppText variant="cardTitle">Mình đã chơi xong hôm nay</AppText>
+            <AppText variant="cardTitle">Đã chơi hôm nay</AppText>
             {!hub.localTestAccess ? (
               <>
                 <AppText>Lượt mới mở lúc 00:00 theo giờ Việt Nam.</AppText>
-                <KidButton label="Vào chơi" disabled />
+                <KidButton label="Vào chơi" size="lg" disabled />
               </>
             ) : null}
             {hub.localTestAccess ? (
@@ -88,6 +87,7 @@ export function DailyGamesHubScreen() {
             <GameJourney />
             <KidButton
               label={hub.status.state === "resumable" ? "Tiếp tục" : "Vào chơi"}
+              size="lg"
               onPress={() => router.push("/daily-game")}
             />
           </>
@@ -98,6 +98,7 @@ export function DailyGamesHubScreen() {
             <GameJourney />
             <KidButton
               label="Vào chơi thử"
+              size="lg"
               onPress={() => {
                 useParentGateStore.getState().lock();
                 router.push("/parent-gate?destination=game-preview");

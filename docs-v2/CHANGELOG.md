@@ -1,5 +1,13 @@
 # Documentation v2 Changelog
 
+## 2026-11-30 — Sửa giới tính hồ sơ
+
+- Owner duyệt C50-D05: phụ huynh có thể sửa giới tính đã lưu. Nhóm quà mới theo PRD-ACC-003. Đặt trước, quà đã nhận và tiến độ được giữ.
+
+## 2026-11-30 — Bản nháp bộ học thủ công trên local
+
+- C50 P7 có API bản nháp văn bản scoped theo gia đình, kiểm paid khi tạo/sửa và cho đọc/xóa sau expiry. Migration additive và OpenAPI local đi kèm. UI, media, publish, AI và deploy vẫn ở các lát tiếp theo. Xem [C50](delivery/tasks/C50-four-tabs-daily-games-freemium-ai.md).
+
 ## 2026-11-16 — Game UI/UX
 
 - Owner-requested C52 recognition feedback: 800ms two-sided particle fireworks on correct selection, 275ms/4px selected-tile shake on incorrect selection. Reduce Motion/disabled reinforcement stays static; background cancels without replay. Design rule updated for this specific owner amendment; no schema/API/quota/architecture change. See [C52](delivery/tasks/C52-recognition-fireworks-and-gentle-shake.md).

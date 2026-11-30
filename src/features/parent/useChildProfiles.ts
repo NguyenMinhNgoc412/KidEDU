@@ -32,7 +32,7 @@ export function useChildProfiles() {
         throw new Error("PARENT_REQUIRED");
       const updated = await client.updateChild(child.id, child.version, {
         displayName: name.trim(),
-        ...(!child.gender ? { gender } : {})
+        ...(gender !== child.gender ? { gender } : {})
       });
       if (current.current.accountId !== accountId || !useParentGateStore.getState().isUnlocked)
         throw new Error("PROFILE_CONTEXT_CHANGED");

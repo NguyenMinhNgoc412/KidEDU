@@ -76,16 +76,17 @@ async function run() {
       }
       await page.getByText("Nghe rồi chọn hình", { exact: true }).waitFor();
       await page.screenshot({ path: `artifacts/game-ui-listen-${width}.png`, fullPage: true });
-      await page.getByRole("button", { name: "Chọn Xe", exact: true }).click();
+      await page.getByRole("button", { name: "Chọn vịt", exact: true }).click();
       assert.equal(await page.getByTestId("choice-side-fireworks").count(), 0);
       await page.getByText("Mình thử lại nhé", { exact: true }).waitFor();
       await page.waitForTimeout(950);
-      for (const label of ["Bóng", "Gấu", "Xe", "Bánh", "Sữa"]) {
+      for (const label of ["Mèo", "vịt", "lợn", "bò", "thỏ"]) {
+        await page.getByRole("button", { name: "Nghe lại", exact: true }).click();
         const button = page.getByRole("button", { name: `Chọn ${label}`, exact: true });
         const b = await button.boundingBox();
         assert(b && b.y >= 0 && b.y + b.height <= height, "Listen bounds");
         await button.click();
-        if (label === "Bóng") {
+        if (label === "Mèo") {
           await page.getByTestId("choice-side-fireworks").waitFor();
           await page.waitForTimeout(220);
           await page.screenshot({ path: `artifacts/game-fireworks-${width}.png` });

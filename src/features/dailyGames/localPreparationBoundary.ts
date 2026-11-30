@@ -1,9 +1,10 @@
+import { dailyAnimalVocabulary } from "../lessonRuntime/animalVocabulary";
 import type { PlayPiece } from "../../content/contracts/playPresentation";
 import type { createLocalApiClient } from "../../api/localClient";
 import type { DailyGamePreparationBoundary } from "./sessionCoordinator";
 import { localFixtureEnabled } from "../lessonRuntime/fixtureBoundary";
 
-export const localDailyTargets: Readonly<Record<string, PlayPiece>> = Object.fromEntries(
+export const localDailyShadowTargets: Readonly<Record<string, PlayPiece>> = Object.fromEntries(
   (
     [
       ["bong", "Bóng"],
@@ -25,6 +26,18 @@ export const localDailyTargets: Readonly<Record<string, PlayPiece>> = Object.fro
   ])
 );
 
+// These extra illustrations are used by listening and memory. The shadow game
+// stays on the authored contour catalog above.
+export const localDailyTargets: Readonly<Record<string, PlayPiece>> = {
+  ...localDailyShadowTargets,
+  ...Object.fromEntries(
+    dailyAnimalVocabulary.map(({ key, label }) => [
+      `target_${key}`,
+      { id: `target_${key}`, label, picture: `item-${key}` as const }
+    ])
+  )
+};
+
 /** Test-only bundled art. This is deliberately not a signed production pack loader. */
 export function localDailyPreparation(
   getApi: () => ReturnType<typeof createLocalApiClient>,
@@ -32,11 +45,17 @@ export function localDailyPreparation(
   monotonic: () => number = () => performance.now(),
   prepareArtwork: (pictures: readonly string[]) => Promise<void> = async () => {
     throw new Error("DAILY_ARTWORK_PREPARER_REQUIRED");
-  }
+  },
+  prepareAudio: (targetIds: readonly string[]) => Promise<void> = async () => {}
 ): DailyGamePreparationBoundary {
   return {
     async prepare({ childId, session }) {
-      if (!localFixtureEnabled() || session.plan.contentVersion !== "local_daily_integration_v1")
+      if (
+        !localFixtureEnabled() ||
+        !["local_daily_integration_v1", "local_daily_integration_v2"].includes(
+          session.plan.contentVersion
+        )
+      )
         throw new Error("DAILY_CONTENT_UNAVAILABLE");
       const ids = [
         ...session.plan.shadowScreens.flatMap((screen) => screen.targetIds),
@@ -45,7 +64,10 @@ export function localDailyPreparation(
       ];
       if (ids.some((id) => !localDailyTargets[id])) throw new Error("DAILY_CONTENT_UNAVAILABLE");
       assertIdentity();
-      await prepareArtwork([...new Set(ids)].map((id) => localDailyTargets[id]!.picture));
+      await Promise.all([
+        prepareArtwork([...new Set(ids)].map((id) => localDailyTargets[id]!.picture)),
+        prepareAudio(session.plan.listenRounds.map((round) => round.targetId))
+      ]);
       assertIdentity();
       const started = monotonic();
       const [status, subscription] = await Promise.all([

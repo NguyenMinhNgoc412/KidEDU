@@ -54,3 +54,7 @@ export function evaluateEntitlement(
     familyDataAllowed: true
   };
 }
+
+export function customAuthoringAllowed(learningAllowed: boolean, state: EntitlementState | "none") {
+  return learningAllowed && state !== "trial_active" && state !== "none";
+}

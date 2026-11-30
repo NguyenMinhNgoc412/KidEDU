@@ -80,6 +80,7 @@ model Family {
   deletedAt DateTime?      @map("deleted_at") @db.Timestamptz(3)
   members   FamilyMember[]
   children  ChildProfile[]
+  customLibraryDrafts CustomLibraryDraft[]
 
   @@map("families")
 }
@@ -255,4 +256,16 @@ model ObservationSupersession {
 
   @@index([accountId, createdAt])
   @@map("observation_supersessions")
+}
+
+model CustomLibraryDraft {
+  id        String    @db.Uuid
+  familyId  String    @map("family_id") @db.Uuid
+  revision  Int       @default(1)
+  document  Json
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(3)
+  family    Family    @relation(fields: [familyId], references: [id], onDelete: Restrict)
+
+  @@id([familyId, id])
+  @@map("custom_library_drafts")
 }

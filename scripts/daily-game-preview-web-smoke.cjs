@@ -49,21 +49,24 @@ async function run() {
       }
     }
     await page.screenshot({ path: `artifacts/c50-preview-listen-${width}.png`, fullPage: true });
-    await page.getByRole("button", { name: "Chọn Gấu", exact: true }).click();
-    await page.getByText("Người lớn đọc: Bóng", { exact: true }).waitFor();
-    for (const label of ["Bóng", "Gấu", "Xe", "Bánh", "Sữa"])
+    await page.getByRole("button", { name: "Chọn vịt", exact: true }).click();
+    await page.getByText("Mình thử lại nhé", { exact: true }).waitFor();
+    for (const label of ["Mèo", "vịt", "lợn", "bò", "thỏ"]) {
+      await page.getByRole("button", { name: "Nghe lại", exact: true }).click();
       await page.getByRole("button", { name: `Chọn ${label}`, exact: true }).click();
+      await page.waitForTimeout(1000);
+    }
     await page.getByText("Lật thẻ tìm đôi", { exact: true }).waitFor();
     await page.screenshot({ path: `artifacts/c50-preview-memory-${width}.png`, fullPage: true });
-    await page.getByTestId("daily-card-target_bong:a").click();
-    await page.getByTestId("daily-card-target_gau:a").click();
+    await page.getByTestId("daily-card-target_meo:a").click();
+    await page.getByTestId("daily-card-target_vit:a").click();
     await page.waitForFunction(() =>
       document
-        .querySelector('[data-testid="daily-card-target_bong:a"]')
+        .querySelector('[data-testid="daily-card-target_meo:a"]')
         ?.getAttribute("aria-label")
         ?.startsWith("Thẻ úp")
     );
-    for (const id of ["bong", "gau", "xe", "banh", "sua"]) {
+    for (const id of ["meo", "vit", "lon", "bo", "tho"]) {
       await page.getByTestId(`daily-card-target_${id}:a`).click();
       await page.getByTestId(`daily-card-target_${id}:b`).click();
     }

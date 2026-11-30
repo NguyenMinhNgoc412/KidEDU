@@ -8,7 +8,7 @@ const child = {
   displayName: "Hồ sơ minh họa",
   version: 2,
   familyId: "family",
-  gender: null
+  gender: null as "boy" | "girl" | null
 };
 const mockProfiles = {
   children: [child],
@@ -30,6 +30,7 @@ jest.mock("@/components/Screen", () => {
 });
 beforeEach(() => {
   jest.clearAllMocks();
+  child.gender = null;
   mockProfiles.save.mockResolvedValue(child);
 });
 it("requires an explicit gender and sends the displayed profile version with the edit", async () => {
@@ -41,7 +42,8 @@ it("requires an explicit gender and sends the displayed profile version with the
   await fireEvent.press(save);
   expect(mockProfiles.save).toHaveBeenCalledWith(child, child.displayName, "girl");
 });
-it("requires a deliberate reload after another device changes the profile", async () => {
+it("requires a deliberate reload when a gender correction conflicts", async () => {
+  child.gender = "girl";
   mockProfiles.save.mockRejectedValue(new ApiRequestError(409, "CONFLICT"));
   const screen = await render(<ChildProfilesScreen />);
   await fireEvent.press(screen.getByRole("button", { name: "Bé trai" }));

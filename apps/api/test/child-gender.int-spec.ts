@@ -14,7 +14,7 @@ const prisma = new PrismaClient({ datasources: { db: { url } } });
 const repository = new FamilyRepository(prisma as unknown as PrismaService);
 afterAll(async () => prisma.$disconnect());
 
-it("preserves legacy null, isolates families and commits only one concurrent initial choice", async () => {
+it("preserves legacy null and permits versioned correction within the family", async () => {
   const account = await prisma.account.create({ data: {} });
   const outsider = await prisma.account.create({ data: {} });
   const family = await prisma.family.create({
@@ -57,19 +57,20 @@ it("preserves legacy null, isolates families and commits only one concurrent ini
       displayName: "Another synthetic name"
     });
     expect(renamed.gender).toBe(saved.gender);
+    const correctedGender = saved.gender === "boy" ? "girl" : "boy";
     await expect(
-      repository.updateChild(account.id, child.id, {
-        expectedVersion: 3,
-        gender: saved.gender === "boy" ? "girl" : "boy"
-      })
+      repository.updateChild(account.id, child.id, { expectedVersion: 2, gender: correctedGender })
     ).rejects.toBeInstanceOf(ConflictException);
+    await expect(
+      repository.updateChild(account.id, child.id, { expectedVersion: 3, gender: correctedGender })
+    ).resolves.toMatchObject({ gender: correctedGender, version: 4 });
     // Legacy reader still selects its original fields after the additive migration.
     expect(
       await prisma.childProfile.findUnique({
         where: { id: child.id },
         select: { displayName: true, version: true }
       })
-    ).toEqual({ displayName: "Another synthetic name", version: 3 });
+    ).toEqual({ displayName: "Another synthetic name", version: 4 });
   } finally {
     await prisma.childProfile.deleteMany({ where: { familyId: family.id } });
     await prisma.familyMember.deleteMany({ where: { familyId: family.id } });

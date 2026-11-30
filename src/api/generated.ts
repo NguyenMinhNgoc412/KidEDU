@@ -4,6 +4,43 @@
  */
 
 export interface paths {
+    "/families/{familyId}/custom-libraries/drafts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                familyId: string;
+            };
+            cookie?: never;
+        };
+        get: operations["listLocalManualLibraryDrafts"];
+        put?: never;
+        post: operations["createLocalManualLibraryDraft"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/families/{familyId}/custom-libraries/drafts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                familyId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        get: operations["readLocalManualLibraryDraft"];
+        put?: never;
+        post?: never;
+        delete: operations["deleteLocalManualLibraryDraft"];
+        options?: never;
+        head?: never;
+        patch: operations["editLocalManualLibraryDraft"];
+        trace?: never;
+    };
     "/children/{childId}/daily-game/inventory": {
         parameters: {
             query?: never;
@@ -548,6 +585,23 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        CustomLibraryDraftDocument: {
+            /** @constant */
+            schemaVersion: 1;
+            title: string;
+            targets: {
+                text: string;
+                context?: string;
+            }[];
+        };
+        CustomLibraryDraftSummary: {
+            /** Format: uuid */
+            id: string;
+            revision: number;
+        };
+        CustomLibraryDraft: components["schemas"]["CustomLibraryDraftSummary"] & {
+            document: components["schemas"]["CustomLibraryDraftDocument"];
+        };
         DailyRewardState: {
             /** @constant */
             schemaVersion: 1;
@@ -897,6 +951,264 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    listLocalManualLibraryDrafts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                familyId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Owned draft summaries, accessible after subscription expiry */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomLibraryDraftSummary"][];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Outside local runtime */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    createLocalManualLibraryDraft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                familyId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    id: string;
+                    document: components["schemas"]["CustomLibraryDraftDocument"];
+                };
+            };
+        };
+        responses: {
+            /** @description Draft created or unchanged creation retried with the same ID */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomLibraryDraft"];
+                };
+            };
+            /** @description Invalid draft */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Paid authoring required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Family unavailable or outside local runtime */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Draft ID already used */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    readLocalManualLibraryDraft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                familyId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Owned draft JSON, accessible after subscription expiry */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomLibraryDraft"];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Draft unavailable or outside local runtime */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    deleteLocalManualLibraryDraft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                familyId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    expectedRevision: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Draft content removed and ID tombstoned */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid revision */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Draft unavailable or outside local runtime */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Stale revision */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    editLocalManualLibraryDraft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                familyId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    expectedRevision: number;
+                    document: components["schemas"]["CustomLibraryDraftDocument"];
+                };
+            };
+        };
+        responses: {
+            /** @description Updated draft */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomLibraryDraft"];
+                };
+            };
+            /** @description Invalid draft */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Paid authoring required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Draft unavailable or outside local runtime */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Stale revision */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     getDailyRewardInventory: {
         parameters: {
             query?: never;
@@ -1184,7 +1496,7 @@ export interface operations {
                     expectedVersion: number;
                     displayName?: string;
                     /**
-                     * @description Initial entry for a missing value; changing an existing value returns 409.
+                     * @description Explicit initial entry or correction by the parent; null is invalid.
                      * @enum {string}
                      */
                     gender?: "boy" | "girl";

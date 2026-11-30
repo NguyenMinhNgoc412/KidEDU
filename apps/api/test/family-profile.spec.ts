@@ -44,12 +44,9 @@ describe("child profile API policy", () => {
     );
   });
 
-  it("does not infer gender on rename or permit clearing/correcting an existing value", async () => {
+  it("rejects clearing or inferring gender", () => {
     const { db, service } = setup();
     db.childProfile.findFirst.mockResolvedValue({ ...profile, gender: "boy" });
-    await expect(
-      service.updateChild(accountId, childId, { expectedVersion: 2, gender: "girl" })
-    ).rejects.toBeInstanceOf(ConflictException);
     expect(() =>
       service.updateChild(accountId, childId, { expectedVersion: 2, gender: null })
     ).toThrow(BadRequestException);

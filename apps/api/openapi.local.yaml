@@ -16,6 +16,36 @@ components:
       type: http
       scheme: bearer
   schemas:
+    CustomLibraryDraftDocument:
+      type: object
+      additionalProperties: false
+      required: [schemaVersion, title, targets]
+      properties:
+        schemaVersion: { type: integer, const: 1 }
+        title: { type: string, minLength: 1, maxLength: 120 }
+        targets:
+          type: array
+          maxItems: 50
+          items:
+            type: object
+            additionalProperties: false
+            required: [text]
+            properties:
+              text: { type: string, minLength: 1, maxLength: 120 }
+              context: { type: string, minLength: 1, maxLength: 500 }
+    CustomLibraryDraftSummary:
+      type: object
+      required: [id, revision]
+      properties:
+        id: { type: string, format: uuid }
+        revision: { type: integer, minimum: 1 }
+    CustomLibraryDraft:
+      allOf:
+        - $ref: "#/components/schemas/CustomLibraryDraftSummary"
+        - type: object
+          required: [document]
+          properties:
+            document: { $ref: "#/components/schemas/CustomLibraryDraftDocument" }
     DailyRewardState:
       type: object
       required: [schemaVersion, sessionId, state, kind, receipt]
@@ -547,6 +577,106 @@ components:
 security:
   - bearerAuth: []
 paths:
+  /families/{familyId}/custom-libraries/drafts:
+    parameters:
+      - { name: familyId, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      operationId: listLocalManualLibraryDrafts
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Owned draft summaries, accessible after subscription expiry
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/CustomLibraryDraftSummary" }
+        "401": { description: Authentication required }
+        "404": { description: Outside local runtime }
+    post:
+      operationId: createLocalManualLibraryDraft
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [id, document]
+              properties:
+                id: { type: string, format: uuid }
+                document: { $ref: "#/components/schemas/CustomLibraryDraftDocument" }
+      responses:
+        "201":
+          description: Draft created or unchanged creation retried with the same ID
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CustomLibraryDraft" }
+        "400": { description: Invalid draft }
+        "401": { description: Authentication required }
+        "403": { description: Paid authoring required }
+        "404": { description: Family unavailable or outside local runtime }
+        "409": { description: Draft ID already used }
+  /families/{familyId}/custom-libraries/drafts/{id}:
+    parameters:
+      - { name: familyId, in: path, required: true, schema: { type: string, format: uuid } }
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      operationId: readLocalManualLibraryDraft
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Owned draft JSON, accessible after subscription expiry
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CustomLibraryDraft" }
+        "401": { description: Authentication required }
+        "404": { description: Draft unavailable or outside local runtime }
+    patch:
+      operationId: editLocalManualLibraryDraft
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [expectedRevision, document]
+              properties:
+                expectedRevision: { type: integer, minimum: 1, maximum: 2147483646 }
+                document: { $ref: "#/components/schemas/CustomLibraryDraftDocument" }
+      responses:
+        "200":
+          description: Updated draft
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CustomLibraryDraft" }
+        "400": { description: Invalid draft }
+        "401": { description: Authentication required }
+        "403": { description: Paid authoring required }
+        "404": { description: Draft unavailable or outside local runtime }
+        "409": { description: Stale revision }
+    delete:
+      operationId: deleteLocalManualLibraryDraft
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [expectedRevision]
+              properties:
+                expectedRevision: { type: integer, minimum: 1, maximum: 2147483646 }
+      responses:
+        "204": { description: Draft content removed and ID tombstoned }
+        "400": { description: Invalid revision }
+        "401": { description: Authentication required }
+        "404": { description: Draft unavailable or outside local runtime }
+        "409": { description: Stale revision }
   /children/{childId}/daily-game/inventory:
     get:
       operationId: getDailyRewardInventory
@@ -833,7 +963,7 @@ paths:
                 gender:
                   type: string
                   enum: [boy, girl]
-                  description: Initial entry for a missing value; changing an existing value returns 409.
+                  description: Explicit initial entry or correction by the parent; null is invalid.
                 birthYear: { type: [integer, "null"] }
                 birthMonth: { type: [integer, "null"] }
       responses:

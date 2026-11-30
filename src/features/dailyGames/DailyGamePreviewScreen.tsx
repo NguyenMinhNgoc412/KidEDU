@@ -2,6 +2,10 @@ import { useCallback, useRef, useState } from "react";
 import { AccessibilityInfo, AppState } from "react-native";
 import { useFeedbackWindow } from "./useFeedbackWindow";
 import { Redirect, useFocusEffect, useRouter } from "expo-router";
+import { useQuery } from "@tanstack/react-query";
+import { KidButton } from "@/components/KidButton";
+import { prepareWordArtwork } from "@/features/practice/prepareWordArtwork";
+import { prepareLocalListening } from "./localListeningAudio";
 import { AppText } from "@/components/AppText";
 import { Screen } from "@/components/Screen";
 import { Card } from "@/components/Card";
@@ -10,7 +14,7 @@ import { useParentGateStore } from "@/features/parent/parentGate";
 import { DailyGameStage } from "./DailyGameStage";
 import { GameScreenHeader } from "./GameScreenHeader";
 import { useGameNavigationLock } from "./useGameNavigationLock";
-import { localPreviewPlan as plan, previewTargets } from "./localPreviewPlan";
+import { animalPreviewPlan as plan, previewTargets } from "./localPreviewPlan";
 import {
   advanceDailyGame,
   initialDailyGameCheckpoint,
@@ -18,10 +22,27 @@ import {
 } from "./sessionEngine";
 
 export function DailyGamePreviewScreen() {
+  const unlocked = useParentGateStore((state) => state.isUnlocked);
+  if (!localFixtureEnabled()) return <Redirect href="/games" />;
+  if (!unlocked) return <Redirect href="/parent-gate?destination=game-preview" />;
+  return <PreparedDailyGamePreview />;
+}
+
+function PreparedDailyGamePreview() {
   const router = useRouter();
   useGameNavigationLock();
   const [height, setHeight] = useState<number>();
-  const unlocked = useParentGateStore((state) => state.isUnlocked);
+  const media = useQuery({
+    queryKey: ["local-daily-preview-media", plan.contentVersion],
+    queryFn: async () => {
+      await Promise.all([
+        prepareWordArtwork(Object.values(previewTargets).map(({ picture }) => picture)),
+        prepareLocalListening(plan.listenRounds.map(({ targetId }) => targetId))
+      ]);
+      return true;
+    },
+    staleTime: Infinity
+  });
   const [checkpoint, setCheckpoint] = useState(() => initialDailyGameCheckpoint(plan));
   const current = useRef(checkpoint);
   const [feedback, setFeedback] = useState("");
@@ -51,8 +72,6 @@ export function DailyGamePreviewScreen() {
       };
     }, [cancelFeedback])
   );
-  if (!localFixtureEnabled()) return <Redirect href="/games" />;
-  if (!unlocked) return <Redirect href="/parent-gate?destination=game-preview" />;
   function apply(action: DailyGameAction) {
     if (busy.current || !focused.current || !active || !useParentGateStore.getState().isUnlocked)
       return;
@@ -102,14 +121,24 @@ export function DailyGamePreviewScreen() {
         style={{ flex: 1, justifyContent: "center" }}
         onLayout={(event) => setHeight(event.nativeEvent.layout.height - 24)}
       >
-        <DailyGameStage
-          plan={plan}
-          checkpoint={checkpoint}
-          targets={previewTargets}
-          paused={!active}
-          availableHeight={height}
-          onAction={apply}
-        />
+        {media.isError ? (
+          <>
+            <AppText>Chưa tải đủ hình hoặc âm thanh cho bản thử.</AppText>
+            <KidButton label="Thử lại" onPress={() => void media.refetch()} />
+          </>
+        ) : !media.data ? (
+          <AppText>Đang chuẩn bị hình và âm thanh…</AppText>
+        ) : (
+          <DailyGameStage
+            localAudio
+            plan={plan}
+            checkpoint={checkpoint}
+            targets={previewTargets}
+            paused={!active}
+            availableHeight={height}
+            onAction={apply}
+          />
+        )}
       </Card>
       <AppText accessibilityLiveRegion="polite">{feedback}</AppText>
     </Screen>

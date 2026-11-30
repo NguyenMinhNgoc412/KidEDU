@@ -12,7 +12,7 @@ import { colors, radii, spacing } from "@/theme";
 
 export default function ParentGateScreen() {
   const router = useRouter();
-  const { destination } = useLocalSearchParams<{ destination?: string }>();
+  const { destination, topic } = useLocalSearchParams<{ destination?: string; topic?: string }>();
   const hold = useParentHold(openParentArea);
   const bypass = useParentGateStore((state) => state.localTestBypass);
   const target =
@@ -22,20 +22,14 @@ export default function ParentGateScreen() {
         ? "/parent/practice"
         : destination === "profiles"
           ? "/parent/profiles"
-          : "/parent";
+          : destination === "lessons"
+            ? { pathname: "/parent/lessons" as const, params: { topic: topic ?? "" } }
+            : "/parent";
 
   function openParentArea() {
     if (AppState.currentState && AppState.currentState !== "active") return;
     useParentGateStore.getState().unlock();
-    router.replace(
-      destination === "game-preview" && localFixtureEnabled()
-        ? "/parent/game-preview"
-        : destination === "practice"
-          ? "/parent/practice"
-          : destination === "profiles"
-            ? "/parent/profiles"
-            : "/parent"
-    );
+    router.replace(target);
   }
 
   if (bypass) return <Redirect href={target} />;

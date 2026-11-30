@@ -100,6 +100,7 @@ function Session({
             plan={state.session.plan}
             checkpoint={state.session.checkpoint}
             targets={localDailyTargets}
+            localAudio
             availableHeight={height}
             paused={committing}
             onAction={apply}

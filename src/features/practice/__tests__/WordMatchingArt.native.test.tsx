@@ -1,7 +1,7 @@
 import { View } from "react-native";
 import { act, fireEvent, render } from "@testing-library/react-native";
 import { WordMatchingArt, WordSilhouette } from "../WordGameArt";
-import { localDailyTargets } from "@/features/dailyGames/localPreparationBoundary";
+import { localDailyShadowTargets } from "@/features/dailyGames/localPreparationBoundary";
 import { wordSilhouetteContours } from "../wordSilhouetteContours";
 jest.mock("react-native-svg", () => {
   const React = jest.requireActual("react");
@@ -16,7 +16,7 @@ jest.mock("react-native-svg", () => {
     Image: (props: object) => React.createElement(View, { ...props, testID: "matching-raster" })
   };
 });
-it.each(Object.values(localDailyTargets))(
+it.each(Object.values(localDailyShadowTargets))(
   "uses the same static contour for $label and its shadow",
   async (piece) => {
     const screen = await render(
@@ -35,8 +35,8 @@ it.each(Object.values(localDailyTargets))(
     expect(raster.props.height).toBe(200);
   }
 );
-it("covers every current target with a distinct contour and never substitutes a bun for unknown art", async () => {
-  const paths = Object.values(localDailyTargets).map(
+it("covers every shadow target with a distinct contour and never substitutes a bun for unknown art", async () => {
+  const paths = Object.values(localDailyShadowTargets).map(
     (piece) => wordSilhouetteContours[piece.picture]
   );
   expect(paths.every(Boolean)).toBe(true);
@@ -51,7 +51,7 @@ it.each([true, false])(
     jest.useFakeTimers();
     try {
       const failed = jest.fn();
-      const piece = localDailyTargets.target_bong!;
+      const piece = localDailyShadowTargets.target_bong!;
       const screen = await render(
         <View>
           <WordMatchingArt piece={piece} size={140} onArtworkError={failed} />

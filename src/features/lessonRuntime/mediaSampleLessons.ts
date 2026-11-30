@@ -1,3 +1,10 @@
+import { animalSampleLessons } from "./animalVocabulary";
+import { produceSampleLessons } from "./produceVocabulary";
+import {
+  expandedSampleLessons,
+  localRecognitionChoices,
+  localRecognitionItem
+} from "./localRecognitionVocabulary";
 import { developmentLessonGraph } from "./developmentLesson";
 
 export const mediaSampleLessons = [
@@ -84,7 +91,10 @@ export const mediaSampleLessons = [
     preparation: "Cùng xem một hình rõ chủ thể; hỏi rồi chờ trước khi gợi ý.",
     context: "Khi nhìn người thân chào nhau.",
     search: "ai vay tay"
-  }
+  },
+  ...animalSampleLessons,
+  ...produceSampleLessons,
+  ...expandedSampleLessons
 ] as const;
 type MediaSample = (typeof mediaSampleLessons)[number];
 export function buildMediaSampleGraph(sample: MediaSample) {
@@ -108,7 +118,21 @@ export function buildMediaSampleGraph(sample: MediaSample) {
         mouthVideoAssetId: asset("practice_video_ba", "mouth_video")
       };
       break;
-    case "recognition":
+    case "recognition": {
+      const [target, ...distractors] = localRecognitionChoices(sample.itemId);
+      if (target) {
+        stimulus = {
+          instructionAudioAssetId: asset(`practice_instruction_${target.key}`, "instruction_audio"),
+          options: [target, ...distractors].map(({ key, label }) => ({
+            id: `practice_option_${key}`,
+            label,
+            visualAssetId: asset(`practice_image_${key}`, "semantic_visual")
+          })),
+          correctOptionIds: [`practice_option_${target.key}`],
+          responseMode: "choose"
+        };
+        break;
+      }
       stimulus = {
         instructionAudioAssetId: asset("practice_instruction_ba", "instruction_audio"),
         options: [
@@ -127,6 +151,7 @@ export function buildMediaSampleGraph(sample: MediaSample) {
         responseMode: "choose"
       };
       break;
+    }
     case "naming":
       stimulus = {
         visualAssetId: asset("practice_image_ba", "semantic_visual"),
@@ -229,7 +254,12 @@ export function buildMediaSampleGraph(sample: MediaSample) {
         id: targetId,
         canonicalText: sample.response,
         normalizedSearchText: sample.search,
-        targetType: sample.goal === "sentence" ? "sentence" : "person",
+        targetType:
+          sample.goal === "sentence"
+            ? "sentence"
+            : localRecognitionItem(sample.itemId)
+              ? "object"
+              : "person",
         skillDomainId: `fixture_domain_${sample.goal}`,
         allowedActivityTypes: [sample.activityType, "parent_transfer"]
       }

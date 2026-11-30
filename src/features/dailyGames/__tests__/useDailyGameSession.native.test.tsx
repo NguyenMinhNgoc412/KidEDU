@@ -188,3 +188,5 @@ it("keeps a completed game read-only when automatic sync cannot reach the server
   expect(screen.getByRole("button", { name: "Chọn hình" })).toBeDisabled();
   expect(mockCoordinator.pauseAndSync).toHaveBeenCalledTimes(1);
 });
+
+jest.mock("expo-audio", () => ({ preload: jest.fn().mockResolvedValue(undefined) }));
