@@ -102,6 +102,14 @@ Reuse Gentle Growth visual/component foundation nhưng không giữ IA/domain ca
 
 ## 6. Implementation rules
 
+### Rà skill trước mỗi task
+
+- Trước khi bắt đầu mỗi task, kể cả phân tích, review, chỉnh tài liệu và kiểm thử, rà danh sách skill đang có trong phiên và skill của repo tại `.agents/skills/`. Chọn theo mục tiêu và các bước thực tế của task.
+- Với skill do owner chỉ định, skill bắt buộc hoặc skill phù hợp, đọc `SKILL.md` trước khi thực hiện bước liên quan. Báo ngắn tên skill sẽ dùng, rồi áp dụng quy trình vào task. Nếu không có skill phù hợp, ghi nhận đã rà và tiếp tục.
+- Nếu task đổi phạm vi, rà lại skill trước khi làm phần mới. Khi bàn giao, nêu skill đã áp dụng và bước nào đã dùng skill đó.
+
+### Quy tắc triển khai
+
 - Mỗi task có `Implements: PRD-..., TA-ADR-...`, dependency, acceptance, tests, migration/rollback và out-of-scope.
 - Không dùng code hiện tại để hợp thức hóa requirement legacy.
 - Giữ thay đổi nhỏ theo boundary; không gom schema + toàn backend + nhiều activity/UI vào một task.
