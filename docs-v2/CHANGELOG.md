@@ -1,5 +1,9 @@
 # Documentation v2 Changelog
 
+## 2026-12-01 — Buổi hôm nay
+
+- Phụ huynh thấy mục tiêu, bài mở đầu và hướng dẫn trước khi mở danh sách. Có thể chọn gợi ý theo mục tiêu và ghi nhận, tiếp tục buổi dở hoặc kết thúc phần học để nhận xét. Xem [kế hoạch học](product/01-curriculum-learning-plan-spec.md) và [lát triển khai C50](delivery/tasks/C50-four-tabs-daily-games-freemium-ai.md#38-buổi-hôm-nay).
+
 ## 2026-11-30 — Tiếng Anh cơ bản trên local
 
 - Owner xác nhận 20 bài mẫu tiếng Anh chỉ dùng local. Nút âm thanh đọc từ tiếng Anh, nghĩa tiếng Việt hiển thị ngay bên dưới. Phạm vi Store Release v1.0 theo Product Brief giữ nguyên.

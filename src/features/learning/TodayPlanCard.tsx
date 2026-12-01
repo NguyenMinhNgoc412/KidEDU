@@ -12,7 +12,7 @@ import { KidButton } from "@/components/KidButton";
 import { useParentDashboard } from "@/features/parent/useParentDashboard";
 import { localFixtureEnabled } from "@/features/lessonRuntime/fixtureBoundary";
 import { useLessonSelection } from "@/features/lessonRuntime/useLessonSelection";
-import { learningGoals } from "@/features/lessonRuntime/lessonCatalog";
+import { learningGoals, sampleParentAction } from "@/features/lessonRuntime/lessonCatalog";
 
 /** Account-bound plan read; no lesson is marked Ready until the pack loader exists. */
 export function TodayPlanCard() {
@@ -34,6 +34,7 @@ export function TodayPlanCard() {
             Bài hôm nay
           </AppText>
         </View>
+        <AppText variant="sectionTitle">{learningGoals[selection.lesson.goal].title}</AppText>
         {illustration ? (
           <Image
             accessible={false}
@@ -47,8 +48,8 @@ export function TodayPlanCard() {
             }}
           />
         ) : null}
-        <AppText variant="sectionTitle">{selection.lesson.title}</AppText>
-        <AppText color="muted">{learningGoals[selection.lesson.goal].title}</AppText>
+        <AppText variant="cardTitle">{selection.lesson.title}</AppText>
+        <AppText>{sampleParentAction(selection.lesson)}</AppText>
         <KidButton
           fullWidth
           size="lg"

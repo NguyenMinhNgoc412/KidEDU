@@ -17,6 +17,12 @@ export const practiceCourseStateSchema = z.strictObject({
       })
     )
     .max(30),
+  reviewOrder: z.literal("attempted_first").optional(),
   reviewIndex: z.number().int().min(0).max(30)
 });
 export type PracticeCourseState = z.infer<typeof practiceCourseStateSchema>;
+
+export function reviewAttempt(course: PracticeCourseState, position = course.reviewIndex) {
+  if (!course.reviewOrder) return course.attempts[position];
+  return [...course.attempts].sort((a, b) => Number(a.deferred) - Number(b.deferred))[position];
+}

@@ -2,6 +2,7 @@ import {
   changePracticeGoal,
   composePractice,
   setPracticeLessons,
+  suggestPractice,
   type PracticeCatalog,
   type PracticeDocument
 } from "../practicePlan";
@@ -48,12 +49,8 @@ const catalog: PracticeCatalog = {
     }
   ]
 };
-test("a session contains every available lesson; goals prioritize an opportunity rather than replacing the session", () => {
-  expect(composePractice(catalog, null).lessons.map((item) => item.id)).toEqual([
-    "request_a",
-    "command_two",
-    "command_one"
-  ]);
+test("suggest one starting opportunity until the parent chooses a list", () => {
+  expect(composePractice(catalog, null).lessons.map((item) => item.id)).toEqual(["request_a"]);
   const command = changePracticeGoal(catalog, null, "command");
   expect(command.selectedLessonId).toBe("command_one");
   const both = changePracticeGoal(catalog, command, "request");
@@ -91,4 +88,22 @@ test("deferral excludes a lesson across composition; no replacement goal is inve
   expect(composePractice(catalog, document).lessons.map((item) => item.id)).toEqual(["request_a"]);
   expect(changePracticeGoal(catalog, document, "command").goalIds).toEqual([]);
   expect(changePracticeGoal(catalog, document, "command").selectedLessonId).toBeNull();
+});
+test("suggest review with evidence and a goal opportunity without modifying the chosen order", () => {
+  const document = setPracticeLessons(catalog, null, ["request_a", "command_one"]);
+  const suggestions = suggestPractice(catalog, document, {
+    command_one: { reasonCode: "fade_prompt", reason: "Có hỗ trợ" }
+  });
+  expect(suggestions.map((item) => item.lesson.id)).toEqual(["command_one", "request_a"]);
+  expect(suggestions[0]?.reason).toBe("Có hỗ trợ");
+  expect(document.lessonIds).toEqual(["request_a", "command_one"]);
+});
+test("one suggested lesson from a large catalog fits the revisioned plan API", () => {
+  const many = {
+    ...catalog,
+    lessons: Array.from({ length: 67 }, (_, i) => ({ ...catalog.lessons[0]!, id: `lesson_${i}` }))
+  };
+  const plan = setPracticeLessons(many, null, ["lesson_4"]);
+  expect(plan.lessonIds).toEqual(["lesson_4"]);
+  expect(plan.deferredLessonIds).toEqual([]);
 });

@@ -778,6 +778,8 @@ export interface components {
         PracticeCourseState: {
             lessonIds: string[];
             reviewIndex: number;
+            /** @enum {string} */
+            reviewOrder?: "attempted_first";
             attempts: {
                 index: number;
                 promptLevel: number;

@@ -29,7 +29,10 @@ export function GameJourney({ active }: { active?: number }) {
             {done ? (
               <Check size={18} color={colors.primary} />
             ) : (
-              <Icon size={18} color={current ? colors.primaryDark : colors.muted} />
+              <Icon
+                size={active === undefined ? 32 : 18}
+                color={current ? colors.primaryDark : colors.primary}
+              />
             )}
             <AppText variant="caption" style={current ? styles.currentText : styles.label}>
               {label}

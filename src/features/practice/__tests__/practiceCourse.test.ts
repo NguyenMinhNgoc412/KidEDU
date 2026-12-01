@@ -5,6 +5,7 @@ import {
   sessionActivity,
   transition
 } from "@/features/lessonRuntime/sessionEngine";
+import { checkpointSchema } from "../../../../apps/api/src/practice/practice.schemas";
 import { restoreSession } from "@/features/lessonRuntime/restoreSession";
 import { combinePracticeLessons } from "../preparePracticeCourse";
 import { practiceCheckpoint, restorePracticeCheckpoint } from "../practiceCheckpoint";
@@ -40,14 +41,15 @@ test("one session learns every lesson before any parent review and excludes tran
   expect(first.event.occurredAt).toBe(state.course!.attempts[0]!.occurredAt);
   state = first.next;
   expect(state.phase).toBe("observation");
-  expect(state.deferred).toBe(true);
-  expect(() => recordObservation(state, "independent", new Date().toISOString(), true)).toThrow(
-    "DEFERRED_NOT_OBSERVED"
-  );
-  const skipped = recordObservation(state, "not_observed", new Date().toISOString(), true);
-  expect(skipped.event.eventId).toBe("practice_course_test:1");
-  const last = recordObservation(skipped.next, "not_yet", new Date().toISOString(), true);
-  expect(last.event.eventId).toBe("practice_course_test:2");
+  expect(state.deferred).toBe(false);
+  const second = recordObservation(state, "not_yet", new Date().toISOString(), true);
+  expect(second.event.eventId).toBe("practice_course_test:2");
+  expect(second.next.deferred).toBe(true);
+  expect(() =>
+    recordObservation(second.next, "independent", new Date().toISOString(), true)
+  ).toThrow("DEFERRED_NOT_OBSERVED");
+  const last = recordObservation(second.next, "not_observed", new Date().toISOString(), true);
+  expect(last.event.eventId).toBe("practice_course_test:1");
   expect(last.next.phase).toBe("finished");
   expect(last.next.course!.reviewIndex).toBe(3);
 });
@@ -58,7 +60,11 @@ test("learning and partially completed parent review restore paused without losi
   expect(restored.phase).toBe("paused");
   expect(restored.resumePhase).toBe("observation");
   expect(restored.course!.reviewIndex).toBe(1);
-  expect(restored.deferred).toBe(true);
+  expect(restored.deferred).toBe(false);
+  expect(checkpointSchema.safeParse(practiceCheckpoint(restored)).success).toBe(true);
+  expect(
+    checkpointSchema.safeParse({ ...practiceCheckpoint(restored), deferred: true }).success
+  ).toBe(false);
   expect(
     restorePracticeCheckpoint(restored.id, childId, prepared, practiceCheckpoint(restored))
   ).toEqual(restored);
@@ -81,4 +87,26 @@ test("learning an individual lesson cannot emit a parent observation", () => {
   expect(restored.index).toBe(1);
   expect(restored.course!.attempts.length).toBe(1);
   expect(restored.resumePhase).toBe("presenting");
+});
+test("end learning checkpoints the played prefix and defers the unobserved remainder atomically", () => {
+  let state = transition(createLessonSession("practice_end_test", childId, prepared), {
+    type: "start"
+  });
+  state = transition(state, { type: "begin_wait" });
+  state = transition(state, { type: "elapsed", ms: 30000 });
+  state = transition(state, { type: "observe" });
+  const paused = transition(state, { type: "pause" });
+  const ended = transition(paused, { type: "end_learning" });
+  expect(ended.revision).toBe(paused.revision + 1);
+  expect(ended.phase).toBe("observation");
+  expect(ended.course!.attempts.map((attempt) => attempt.deferred)).toEqual([false, true, true]);
+  expect(restoreSession(JSON.stringify(ended), childId).resumePhase).toBe("observation");
+  expect(transition(ended, { type: "end_learning" })).toBe(ended);
+});
+test("an existing review keeps its original lesson order", () => {
+  const old = learned();
+  delete old.course!.reviewOrder;
+  const next = recordObservation(old, "independent", new Date().toISOString(), true).next;
+  expect(restoreSession(JSON.stringify(next), childId).deferred).toBe(true);
+  expect(sessionActivity(next)?.id).toBe(prepared.activities[1]?.id);
 });

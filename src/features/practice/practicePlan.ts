@@ -35,11 +35,13 @@ export function composePractice(catalog: PracticeCatalog, document: PracticeDocu
     null;
   return {
     lesson,
-    lessons: lesson ? [lesson, ...available.filter((item) => item.id !== lesson.id)] : [],
+    lessons: lesson ? [lesson] : [],
     reason: selected
       ? "Buổi bạn đã chọn cho mục tiêu hiện tại."
       : lesson
-        ? "Bắt đầu bằng một cơ hội quen thuộc trong mục tiêu bạn chọn."
+        ? goals.includes(lesson.goalId)
+          ? "Gợi ý theo mục tiêu ba mẹ đã chọn."
+          : "Gợi ý một bài làm quen."
         : goals.length
           ? "Các buổi phù hợp đang được để lúc khác. Bạn có thể chọn lại khi sẵn sàng."
           : "Cùng phụ huynh chọn điều con đang muốn luyện."
@@ -86,8 +88,43 @@ export function setPracticeLessons(
     goalIds: [...new Set([...(document?.goalIds ?? []), ...lessons.map((item) => item.goalId)])],
     selectedLessonId: lessonIds[0] ?? null,
     lessonIds,
-    deferredLessonIds: catalog.lessons
-      .filter((item) => !lessonIds.includes(item.id))
-      .map((item) => item.id)
+    deferredLessonIds: (document?.deferredLessonIds ?? []).filter(
+      (id) => !lessonIds.includes(id) && catalog.lessons.some((item) => item.id === id)
+    )
   };
+}
+
+export function suggestPractice(
+  catalog: PracticeCatalog,
+  document: PracticeDocument | null,
+  recommendations: Record<string, { reasonCode: string; reason: string }>
+) {
+  const goals = document?.goalIds ?? [];
+  const eligible = catalog.lessons.filter(
+    (item) =>
+      (document?.lessonIds !== undefined || !document?.deferredLessonIds.includes(item.id)) &&
+      !item.prerequisiteLessonIds.length &&
+      (!goals.length || goals.includes(item.goalId))
+  );
+  const primary = eligible.find((item) => item.goalId === goals[0]) ?? eligible[0];
+  const review = eligible.find((item) =>
+    ["support_response", "fade_prompt", "transfer_gap"].includes(
+      recommendations[item.id]?.reasonCode ?? ""
+    )
+  );
+  return [...new Set([review, primary])].flatMap((item) =>
+    item
+      ? [
+          {
+            lesson: item,
+            reason:
+              item === review
+                ? recommendations[item.id]!.reason
+                : goals.length
+                  ? "Bài cho mục tiêu gia đình đang luyện."
+                  : "Bài làm quen đầu tiên."
+          }
+        ]
+      : []
+  );
 }

@@ -72,6 +72,7 @@ export function PracticePlanScreen() {
       {!practice.loading && !practice.dashboard.selected ? (
         <AppText>Chọn hoặc tạo hồ sơ trẻ trong khu phụ huynh trước.</AppText>
       ) : null}
+      {message ? <AppText accessibilityLiveRegion="polite">{message}</AppText> : null}
       {data ? (
         <PracticeLessonEditor
           catalog={data.catalog}
@@ -110,7 +111,6 @@ export function PracticePlanScreen() {
           <AppText>Nội dung đang chờ được chuẩn bị và kiểm tra trước khi mở buổi luyện.</AppText>
         </Card>
       ) : null}
-      {message ? <AppText accessibilityLiveRegion="polite">{message}</AppText> : null}
       {practice.dashboard.selected && localFixtureEnabled() ? (
         <>
           <AppText variant="sectionTitle">Media gia đình</AppText>

@@ -4,7 +4,7 @@ import { lessonSchemaV1 } from "@/content/contracts/lesson";
 import type { LessonSession } from "./sessionEngine";
 import { freezePreparedLesson, isGuidedActivityPrepared } from "./prepareLesson";
 import { localActivityAssetSchema } from "@/features/practice/activityMedia";
-import { practiceCourseStateSchema } from "@/features/practice/practiceCourseState";
+import { practiceCourseStateSchema, reviewAttempt } from "@/features/practice/practiceCourseState";
 import { sessionActivityIndex } from "./sessionEngine";
 import {
   pendingRewardSchema,
@@ -100,8 +100,8 @@ export function restoreSession(document: string, childId: string): LessonSession
         ? course.attempts.length !== course.lessonIds.length ||
           course.reviewIndex >= course.lessonIds.length ||
           value.index !== course.lessonIds.length - 1 ||
-          value.promptLevel < course.attempts[course.reviewIndex]!.promptLevel ||
-          value.deferred !== course.attempts[course.reviewIndex]!.deferred
+          value.promptLevel < reviewAttempt(course)!.promptLevel ||
+          value.deferred !== reviewAttempt(course)!.deferred
         : course.attempts.length !== value.index ||
           course.reviewIndex !== 0 ||
           value.index >= course.lessonIds.length)

@@ -66,13 +66,6 @@ export function PracticePreparationScreen() {
           </AppText>
         </Card>
       ) : null}
-      <KidButton
-        label="Chỉnh sửa bài trong phiên"
-        variant="secondary"
-        onPress={() =>
-          router.push({ pathname: "/parent-gate", params: { destination: "practice" } })
-        }
-      />
       {practice.loading ? (
         <AppText>Đang đọc buổi luyện…</AppText>
       ) : !lesson || !ownChild || practice.error ? (
@@ -83,17 +76,30 @@ export function PracticePreparationScreen() {
       ) : (
         <>
           <Card padding="lg" variant="subtle">
-            <AppText variant="sectionTitle">
-              Một phiên ·{" "}
-              {prepared?.courseLessonIds?.length ?? practice.composition?.lessons.length} bài học
-            </AppText>
+            <AppText variant="sectionTitle">{lesson.title}</AppText>
             <AppText>
-              {practice.data?.catalog.goals.find((goal) => goal.id === lesson.goalId)?.description}
+              {practice.data?.catalog.goals.find((goal) => goal.id === lesson.goalId)?.title}
             </AppText>
             <AppText variant="labelStrong">Cần chuẩn bị</AppText>
             <AppText>{lesson.preparation}</AppText>
             <AppText color="muted">Người lớn ở cạnh con. Dừng khi con chưa muốn tham gia.</AppText>
           </Card>
+          <KidButton
+            label="Vào buổi cùng luyện"
+            size="lg"
+            disabled={
+              !prepared ||
+              preparation.isFetching ||
+              preparation.isError ||
+              !practice.data?.catalog.learningAllowed
+            }
+            onPress={() =>
+              router.push({
+                pathname: "/practice/session",
+                params: { childId, lessonId, mode: "practice" }
+              })
+            }
+          />
           <AppText variant="sectionTitle">Buổi này mình sẽ làm gì?</AppText>
           {preparation.isFetching ? (
             <AppText>Đang chuẩn bị hình và âm thanh trên thiết bị…</AppText>
@@ -125,10 +131,10 @@ export function PracticePreparationScreen() {
               </Card>
             ))}
           <Card padding="lg">
-            <AppText variant="cardTitle">Học hết phiên rồi mới nhận xét</AppText>
+            <AppText variant="cardTitle">Khi con muốn dừng</AppText>
             <AppText>
-              Con học lần lượt các bài trong danh sách. Sau phần học, phụ huynh nhận xét riêng từng
-              bài; bài bỏ qua được đánh dấu để bạn biết. Không ngắt giữa các bài để nhận xét.
+              Tạm dừng để nghỉ hoặc kết thúc phần học. Ba mẹ nhận xét sau buổi luyện. Các bài còn
+              lại được đánh dấu chưa quan sát.
             </AppText>
           </Card>
           <View>
@@ -138,22 +144,6 @@ export function PracticePreparationScreen() {
                 : "Buổi chỉ mở khi nội dung và quyền học đã được kiểm tra đầy đủ."}
             </AppText>
           </View>
-          <KidButton
-            label="Vào buổi cùng luyện"
-            size="lg"
-            disabled={
-              !prepared ||
-              preparation.isFetching ||
-              preparation.isError ||
-              !practice.data?.catalog.learningAllowed
-            }
-            onPress={() =>
-              router.push({
-                pathname: "/practice/session",
-                params: { childId, lessonId, mode: "practice" }
-              })
-            }
-          />
         </>
       )}
     </Screen>

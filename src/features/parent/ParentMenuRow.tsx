@@ -8,17 +8,20 @@ export function ParentMenuRow({
   icon: Icon,
   label,
   detail,
+  expanded,
   onPress
 }: {
   icon: LucideIcon;
   label: string;
   detail?: string;
+  expanded?: boolean;
   onPress: () => void;
 }) {
   return (
     <Pressable
       accessibilityLabel={detail ? `${label}, ${detail}` : label}
       accessibilityRole="button"
+      accessibilityState={expanded === undefined ? undefined : { expanded }}
       onPress={onPress}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
     >

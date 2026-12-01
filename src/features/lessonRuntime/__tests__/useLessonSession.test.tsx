@@ -80,7 +80,10 @@ jest.mock("@/api/localClient", () => ({
         activityTypes: []
       }))
     }),
-    getPracticePlan: async () => ({ revision: 0, document: null }),
+    getPracticePlan: async () => ({
+      revision: 1,
+      document: { lessonIds: courseIds, deferredLessonIds: [], goalIds: ["command"] }
+    }),
     getPracticeCheckpoints: mockPracticeCheckpoints
   })
 }));

@@ -120,8 +120,13 @@ export function usePractice() {
       }
     });
   }
-  for (const { event } of local.data?.history ?? [])
-    if (!superseded.has(event.eventId) && !eventMap.has(event.eventId))
+  for (const { event, syncState } of local.data?.history ?? [])
+    if (
+      syncState !== "rejected" &&
+      event.childId === childId &&
+      !superseded.has(event.eventId) &&
+      !eventMap.has(event.eventId)
+    )
       eventMap.set(event.eventId, event);
   const recommendations = Object.fromEntries(
     (query.data?.catalog.lessons ?? []).map((lesson) => [

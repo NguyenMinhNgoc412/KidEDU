@@ -5,6 +5,7 @@ import { KidButton } from "@/components/KidButton";
 import {
   composePractice,
   setPracticeLessons,
+  suggestPractice,
   type PracticeCatalog,
   type PracticeDocument
 } from "./practicePlan";
@@ -20,9 +21,10 @@ export function PracticeLessonEditor({
   document: PracticeDocument | null;
   saving: boolean;
   onSave(next: PracticeDocument): Promise<void>;
-  recommendations?: Record<string, { title: string; reason: string }>;
+  recommendations?: Record<string, { title: string; reason: string; reasonCode: string }>;
 }) {
   const lessons = composePractice(catalog, document).lessons;
+  const suggestions = suggestPractice(catalog, document, recommendations ?? {});
   const ids = lessons.map((item) => item.id);
   const playIds = catalog.lessons
     .filter((item) => item.id.startsWith("fixture_play_"))
@@ -43,6 +45,23 @@ export function PracticeLessonEditor({
         Thêm, bớt và sắp thứ tự các bài trước khi bắt đầu. Thay đổi được lưu cho phiên mới; phiên
         đang dở giữ danh sách đã chuẩn bị.
       </AppText>
+      {suggestions.length > 0 && (
+        <Card variant="subtle">
+          <AppText variant="cardTitle">Gợi ý cho buổi tới</AppText>
+          {suggestions.map(({ lesson, reason }) => (
+            <View key={lesson.id}>
+              <AppText variant="labelStrong">{lesson.title}</AppText>
+              <AppText>{reason}</AppText>
+            </View>
+          ))}
+          <KidButton
+            label="Dùng các bài gợi ý"
+            variant="secondary"
+            disabled={disabled}
+            onPress={() => save(suggestions.map((item) => item.lesson.id))}
+          />
+        </Card>
+      )}
       <AppText variant="labelStrong">Đã chọn {lessons.length} bài</AppText>
       {catalog.lessons.some((item) => item.id === "fixture_play_today_words") ? (
         <KidButton
@@ -118,12 +137,14 @@ export function PracticeLessonEditor({
             />
           </Card>
         ))}
-      <KidButton
-        label="Chọn toàn bộ bài mẫu"
-        variant="plain"
-        disabled={disabled}
-        onPress={() => save(catalog.lessons.map((item) => item.id))}
-      />
+      {catalog.lessons.length <= 30 && (
+        <KidButton
+          label="Chọn toàn bộ bài mẫu"
+          variant="plain"
+          disabled={disabled}
+          onPress={() => save(catalog.lessons.map((item) => item.id))}
+        />
+      )}
     </View>
   );
 }

@@ -4,6 +4,7 @@ import { DailyGamesHubScreen } from "../DailyGamesHubScreen";
 import { useParentGateStore } from "@/features/parent/parentGate";
 
 const mockPush = jest.fn();
+const mockReplace = jest.fn();
 let mockLocal = true;
 const mockHub = {
   localTestAccess: false,
@@ -31,7 +32,7 @@ jest.mock("@/components/Screen", () => {
 jest.mock("expo-router", () => {
   const React = jest.requireActual("react");
   return {
-    useRouter: () => ({ push: mockPush, replace: jest.fn() }),
+    useRouter: () => ({ push: mockPush, replace: mockReplace }),
     useFocusEffect: (effect: () => void) => React.useEffect(effect, [effect])
   };
 });
@@ -41,6 +42,7 @@ beforeEach(() => {
   mockHub.error = false;
   mockHub.status = { state: "available", contentReady: false, canStart: false };
   mockPush.mockReset();
+  mockReplace.mockReset();
   useParentGateStore.getState().lock();
 });
 
@@ -92,4 +94,6 @@ it("keeps the completed day accessible for receipt recovery", async () => {
   expect(screen.getByRole("button", { name: "Vào chơi" })).toBeDisabled();
   await fireEvent.press(screen.getByRole("button", { name: "Xem quà hôm nay" }));
   expect(mockPush).toHaveBeenCalledWith("/daily-reward");
+  await fireEvent.press(screen.getByRole("button", { name: "Mở bộ sưu tập" }));
+  expect(mockReplace).toHaveBeenCalledWith("/collection");
 });

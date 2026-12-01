@@ -78,11 +78,11 @@ async function run() {
           exact: true
         });
         if (await gate.isVisible()) await gate.click({ delay: 2300 });
-        await page
-          .getByRole("button", { name: "Xem hồ sơ Local Practice Test Child", exact: true })
-          .click();
-        await page.getByRole("tab", { name: "Cùng luyện", exact: true }).click();
-        const edit = page.getByRole("button", { name: "Chỉnh sửa bài trong phiên", exact: true });
+        await page.getByRole("button", { name: "Đổi hồ sơ", exact: true }).click();
+        await page.getByRole("button", { name: "Local Practice Test Child", exact: true }).click();
+        await page.getByRole("tab", { name: "Tập nói", exact: true }).click();
+        await page.getByRole("button", { name: "Mở buổi luyện nhiều bài", exact: true }).click();
+        const edit = page.getByRole("button", { name: "Đổi bài hoặc xem gợi ý", exact: true });
         if (await edit.isVisible()) await edit.click();
         else
           await page
@@ -137,13 +137,13 @@ async function run() {
         });
         await page.getByRole("button", { name: "Về cùng luyện", exact: true }).click();
         await page
-          .getByText("Một phiên · 2 bài học", { exact: true })
+          .getByRole("button", { name: "Xem 2 bài trong buổi", exact: true })
           .filter({ visible: true })
           .last()
           .waitFor();
-        await page.getByRole("button", { name: /^(Chuẩn bị|Tiếp tục) buổi luyện$/ }).click();
+        await page.getByRole("button", { name: "Chuẩn bị cùng con" }).click();
         await page
-          .getByText("Một phiên · 2 bài học", { exact: true })
+          .getByText("Một chút chuẩn bị", { exact: true })
           .filter({ visible: true })
           .last()
           .waitFor();

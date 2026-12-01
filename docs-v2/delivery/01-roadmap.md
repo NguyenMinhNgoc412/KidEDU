@@ -5,9 +5,26 @@
 | Trạng thái   | `In review`                                |
 | Owner        | Product/Technical owner                    |
 | Derives from | Product Brief, PRD, Technical Architecture |
-| Cập nhật     | 2026-11-05                                 |
+| Cập nhật     | 2026-12-01                                 |
 
 Phase là delivery stage, không phải MVP. Public release chỉ xảy ra khi toàn bộ release gate đạt.
+
+## Tiến độ ngày 2026-12-01
+
+KidEDU đang kiểm thử tích hợp local cho Store Release v1.0. Mốc Git là `17f7b80` (2026-11-30). Lát Buổi hôm nay đã triển khai và kiểm thử local, hiện còn trong working tree. Các mục bắt buộc vẫn đang mở trong [checklist phát hành](./03-release-checklist.md).
+
+| Hạng mục                | Tiến độ đã ghi nhận                                                                                                                                                       |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tập nói                 | Bản local có 32 chủ đề và 640 bài nhận biết mẫu. Android đã kiểm phát một bài dùng giọng VieNeu. Corpus tiếng Việt còn cần nghe duyệt và kiểm độ phù hợp trước phát hành. |
+| Trò chơi và quà         | Đã chạy hết ba trò, nhận sticker và thấy quà trong Bộ sưu tập trên Android local. Album local bổ sung 11 sticker và bốn tranh 7–8 mảnh.                                   |
+| Phụ huynh               | Tab mới đưa hồ sơ, bài hôm nay và Tiến độ lên trang đầu. Đã kiểm đổi hồ sơ, mở/chọn bài và vào các mục Tiến độ, Nội dung gia đình, Cài đặt trên Android local.            |
+| Custom Library thủ công | P7a–P7c có API và giao diện quản lý bản nháp văn bản local. Android đã kiểm tạo, mở, mở bảng chia sẻ JSON và xóa. Kiểm tích hợp PostgreSQL có ca quyền sau khi hết hạn.   |
+
+**Buổi hôm nay** hiển thị mục tiêu, hướng dẫn cho phụ huynh và bài mở đầu. Phụ huynh có thể giữ thứ tự tự chọn hoặc áp dụng gợi ý có lý do. Trên Android 16/API 36, đã mở lại đúng bài 5/14 của phiên cũ và chạy buổi thử hai bài đến bước dừng sớm, tiếp tục nhận xét và xác nhận checkpoint hoàn tất trên API local. Đã chạy typecheck mobile/API, 411 ca Jest mobile, 60 ca native và 16 ca API practice. Cập nhật API trước mobile để hỗ trợ thứ tự nhận xét mới. Không cần migration SQL. [Bằng chứng và rollback](./tasks/C50-four-tabs-daily-games-freemium-ai.md#38-buổi-hôm-nay)
+
+Hai lát local tiếp theo của Custom Library là P7d (gắn media và xem trước) và P7e (kiểm tra bộ mẫu riêng đủ điều kiện sử dụng), theo thứ tự phụ thuộc ở [C50 mục 33](./tasks/C50-four-tabs-daily-games-freemium-ai.md#33-thứ-tự-hoàn-thiện-local).
+
+Các cổng phát hành còn mở gồm duyệt nội dung và đủ độ phủ hoạt động, luồng gói nội dung ký/mã hóa và activation production, staging và diễn tập khôi phục, Apple/Google billing sandbox, quyền riêng tư và kiểm thử trên thiết bị thật. AI Custom Library thuộc v1 và còn chờ C50-D03 / `PRD-TBD-08` về quota, chi phí và dispatcher. Xem [các quyết định cần owner](./07-owner-input-checklist.md).
 
 ## Phase 0 — Decisions and proofs
 

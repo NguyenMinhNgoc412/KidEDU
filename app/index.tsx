@@ -46,6 +46,11 @@ export default function ChildHomeScreen() {
           <>
             <TodayPlanCard />
             <KidButton
+              label="Mở buổi luyện nhiều bài"
+              variant="secondary"
+              onPress={() => router.push("/practice")}
+            />
+            <KidButton
               label={alternativesExpanded ? "Thu gọn" : "Chọn chủ đề"}
               size="lg"
               variant="plain"
@@ -53,14 +58,7 @@ export default function ChildHomeScreen() {
               onPress={() => setAlternativesExpanded((value) => !value)}
             />
             {alternativesExpanded ? (
-              <>
-                {localFixtureEnabled() ? <SampleTopicChoices /> : null}
-                <KidButton
-                  label="Cùng phụ huynh luyện nói"
-                  variant="plain"
-                  onPress={() => router.push("/practice")}
-                />
-              </>
+              <>{localFixtureEnabled() ? <SampleTopicChoices /> : null}</>
             ) : null}
           </>
         ) : (

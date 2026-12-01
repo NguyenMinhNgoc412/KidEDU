@@ -267,7 +267,7 @@ export class LessonRuntimeRepository {
         event.childId,
         previous.id,
         activity.id,
-        previous.course?.lessonIds[previous.course.reviewIndex] ?? previous.prepared.lesson.id,
+        previous.course?.lessonIds[sessionActivityIndex(previous)] ?? previous.prepared.lesson.id,
         previous.prepared.generation,
         JSON.stringify(event)
       ]);

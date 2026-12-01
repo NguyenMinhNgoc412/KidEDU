@@ -550,3 +550,14 @@ Implements: `PRD-NAV-001`, `PRD-ACC-004`, `PRD-PROG-003`, `TA-ADR-002`.
 - Gom nội dung gia đình và cài đặt theo mục đích. Gói học, sao lưu, quyền riêng tư và công cụ kiểm thử có lối vào từ Cài đặt. Tiến độ dẫn đến ghi nhận đã đồng bộ, quan sát trên thiết bị và dữ liệu bộ luyện cũ.
 - Điều kiện kiểm: đổi hồ sơ, mở bài hôm nay, mở Tiến độ, Nội dung gia đình và Cài đặt trên giả lập Android. Phụ thuộc Parent Gate, API dashboard và repository bài local hiện có. Hoàn tác bằng revert commit, không migration. Ngoài phạm vi gồm thay thuật toán gợi ý, trả phí và schema tiến độ.
 - Đã kiểm trên Pixel 6 Android API 36 với dữ liệu local: đổi hồ sơ, mở bài hôm nay, mở màn chọn bài khác và điều hướng đến Tiến độ, Nội dung gia đình, Cài đặt. Typecheck, ESLint theo phạm vi và 4 ca native đạt.
+
+## 38. Buổi hôm nay
+
+Implements: `PRD-PLAN-001..005`, `PRD-SES-001..003`, `TA-ADR-004/005/006`. Phụ thuộc kế hoạch theo hồ sơ, catalog, recommendation, Parent Gate và checkpoint/outbox C29/C36/C37. Owner yêu cầu triển khai ngày 2026-12-01.
+
+- Từ tab Tập nói có thể mở bài theo chủ đề hoặc buổi nhiều bài. Buổi hiển thị mục tiêu, hướng dẫn cho người lớn và một hành động chính theo trạng thái. Có thể mở danh sách để xem mục tiêu của từng bài. Phiên đã bắt đầu dùng danh sách đã lưu.
+- Khi chưa có danh sách, bắt đầu từ một bài. Phụ huynh có thể dùng gợi ý bài ôn theo ghi nhận và bài theo mục tiêu hoặc tự chọn số bài và thứ tự. Giữ danh sách rỗng nếu phụ huynh đã bỏ chọn tất cả.
+- Dừng sớm từ màn tạm dừng lưu một checkpoint, đánh dấu phần còn lại chưa quan sát. Sau Parent Gate, phụ huynh nhận xét các bài đã thực hiện trước. Mỗi quan sát tiếp tục dùng ID theo chỉ số bài gốc và transaction SQLite/outbox. Không tự ghi kết quả từ thao tác dừng.
+- Deploy API đọc được trường JSON tùy chọn `course.reviewOrder` trước mobile. Checkpoint cũ giữ thứ tự nhận xét cũ. Không cần SQL migration. Khi rollback, tắt tạo thứ tự mới và giữ reader ở cả hai đầu cho tới khi xử lý hết phiên đã lưu. Ngoài phạm vi gồm đổi curriculum production, ngưỡng đánh giá, quota và cơ chế thưởng.
+- Kiểm ngày 2026-12-01 trên AVD `KidEDU_QA_D_API36`, Android 16/API 36, Expo Go SDK 58. Từ Tập nói mở buổi nhiều bài, mở/thu danh sách và tiếp tục đúng bài 5/14 của phiên cũ. Trên hồ sơ thử, kiểm gợi ý, chuẩn bị buổi hai bài, hoàn tất phần học bài đầu và kết thúc sớm ở bài thứ hai. Quay lại hub thấy nút tiếp tục nhận xét, qua Parent Gate, lưu đủ 2/2 và xác nhận checkpoint hoàn tất trên API local. Đã khôi phục kế hoạch gốc của hồ sơ thử.
+- Khi catalog có 67 bài, lưu danh sách thủ công chỉ gửi các ID đã chọn và các bài thực sự đã hoãn. Ca hồi quy kiểm chọn một bài từ catalog 67 bài. Typecheck mobile/API, 411 ca Jest mobile, 60 ca native và 16 ca API practice đạt.

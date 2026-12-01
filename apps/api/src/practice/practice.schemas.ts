@@ -72,6 +72,7 @@ const courseSchema = z.strictObject({
       })
     )
     .max(30),
+  reviewOrder: z.literal("attempted_first").optional(),
   reviewIndex: z.number().int().min(0).max(30)
 });
 export const checkpointSchema = z
@@ -128,6 +129,9 @@ export const checkpointSchema = z
       const course = value.course;
       const phase = value.phase === "paused" ? value.resumePhase : value.phase;
       const count = course.lessonIds.length;
+      const ordered = course.reviewOrder
+        ? [...course.attempts].sort((a, b) => Number(a.deferred) - Number(b.deferred))
+        : course.attempts;
       if (
         course.lessonIds[0] !== value.lessonId ||
         course.attempts.some((attempt, index) => attempt.index !== index) ||
@@ -139,8 +143,8 @@ export const checkpointSchema = z
             ? value.index !== count - 1 ||
               course.attempts.length !== count ||
               course.reviewIndex >= count ||
-              value.promptLevel < course.attempts[course.reviewIndex]!.promptLevel ||
-              value.deferred !== course.attempts[course.reviewIndex]!.deferred
+              value.promptLevel < ordered[course.reviewIndex]!.promptLevel ||
+              value.deferred !== ordered[course.reviewIndex]!.deferred
             : value.index >= count ||
               course.attempts.length !== value.index ||
               course.reviewIndex !== 0)

@@ -1,7 +1,7 @@
 import type { components } from "@/api/generated";
 import type { PreparedLesson } from "./prepareLesson";
 import type { ActivityV1 } from "@/content/contracts/activity";
-import type { PracticeCourseState } from "@/features/practice/practiceCourseState";
+import { reviewAttempt, type PracticeCourseState } from "@/features/practice/practiceCourseState";
 import { giftChoices, type StickerPicture } from "@/features/practice/wordGames";
 import { emptyWordGameProgress, type WordGameProgress } from "@/content/contracts/wordGameProgress";
 import { wordGameSteps, type WordGameInput } from "@/features/practice/wordGameSteps";
@@ -64,6 +64,7 @@ export type Action =
   | { type: "pause" }
   | { type: "resume" }
   | { type: "defer" }
+  | { type: "end_learning" }
   | { type: "confirm_prompt"; level: number };
 
 export function createLessonSession(
@@ -92,7 +93,7 @@ export function sessionActivityIndex(session: LessonSession) {
   return session.course &&
     (session.phase === "observation" ||
       (session.phase === "paused" && session.resumePhase === "observation"))
-    ? session.course.reviewIndex
+    ? (reviewAttempt(session.course)?.index ?? session.course.reviewIndex)
     : session.index;
 }
 export function sessionActivity(session: LessonSession) {
@@ -111,7 +112,17 @@ function completeCourseLesson(session: LessonSession, deferred: boolean): Lesson
     }
   ];
   const reviewing = attempts.length === course.lessonIds.length;
-  const first = attempts[0]!;
+  const firstDeferred = attempts.findIndex((item) => item.deferred);
+  const reorder =
+    reviewing &&
+    firstDeferred >= 0 &&
+    attempts.slice(firstDeferred + 1).some((item) => !item.deferred);
+  const nextCourse: PracticeCourseState = {
+    ...course,
+    attempts,
+    ...(reorder ? { reviewOrder: "attempted_first" } : {})
+  };
+  const first = reviewAttempt(nextCourse, 0)!;
   return {
     ...session,
     pendingReward: undefined,
@@ -123,7 +134,7 @@ function completeCourseLesson(session: LessonSession, deferred: boolean): Lesson
     promptLevel: reviewing ? first.promptLevel : 0,
     repeats: reviewing ? first.repeats : 0,
     deferred: reviewing ? first.deferred : false,
-    course: { ...course, attempts }
+    course: nextCourse
   };
 }
 export function transition(session: LessonSession, action: Action): LessonSession {
@@ -131,9 +142,15 @@ export function transition(session: LessonSession, action: Action): LessonSessio
   if (!activity || session.phase === "finished") return session;
   if (
     session.pendingReward &&
-    !["choose_reward", "open_reward", "advance_reward", "pause", "resume", "defer"].includes(
-      action.type
-    )
+    ![
+      "choose_reward",
+      "open_reward",
+      "advance_reward",
+      "pause",
+      "resume",
+      "defer",
+      "end_learning"
+    ].includes(action.type)
   )
     return session;
   if (
@@ -328,6 +345,19 @@ export function transition(session: LessonSession, action: Action): LessonSessio
         gameRounds: { ...session.gameRounds, [activity.id]: action.round }
       };
     }
+    case "end_learning": {
+      if (
+        !session.course ||
+        session.phase !== "paused" ||
+        (session.resumePhase !== "presenting" && session.resumePhase !== "waiting")
+      )
+        return session;
+      // Seal the remaining slots as unobserved in one checkpoint revision.
+      for (let index = session.index; index < session.course.lessonIds.length; index++) {
+        next = completeCourseLesson(next, true);
+      }
+      return { ...next, revision: session.revision + 1 };
+    }
     case "defer": {
       const pausedGame =
         session.phase === "paused" &&
@@ -414,7 +444,7 @@ export function recordObservation(
     eventType: "observation.recorded",
     eventId: `${session.id}:${sessionActivityIndex(session)}`,
     childId: session.childId,
-    occurredAt: session.course?.attempts[session.course.reviewIndex]?.occurredAt ?? occurredAt,
+    occurredAt: (session.course && reviewAttempt(session.course)?.occurredAt) ?? occurredAt,
     payload: {
       goalId: activity.goalId,
       targetId: activity.targetIds[0]!,
@@ -433,7 +463,7 @@ export function recordObservation(
   const index = session.index + 1;
   if (session.course) {
     const reviewIndex = session.course.reviewIndex + 1;
-    const attempt = session.course.attempts[reviewIndex];
+    const attempt = reviewAttempt(session.course, reviewIndex);
     return {
       event,
       next: {

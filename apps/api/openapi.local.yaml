@@ -304,6 +304,7 @@ components:
         lessonIds:
           { type: array, minItems: 1, maxItems: 30, uniqueItems: true, items: { type: string } }
         reviewIndex: { type: integer, minimum: 0, maximum: 30 }
+        reviewOrder: { type: string, enum: [attempted_first] }
         attempts:
           type: array
           maxItems: 30

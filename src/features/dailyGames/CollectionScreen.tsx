@@ -23,7 +23,10 @@ export function CollectionScreen() {
   const router = useRouter();
   const tablet = useWindowDimensions().width >= 700;
   const legacy = useLegacyCollection(hub.childId);
-  const [kind, setKind] = useState<"sticker" | "puzzle_piece">("sticker");
+  const [selection, setSelection] = useState<{
+    childId: typeof hub.childId;
+    kind: "sticker" | "puzzle_piece";
+  }>();
   const recognized =
     hub.inventory?.items.filter(({ catalogId, catalogVersion, itemId }) =>
       localRewardName(catalogId, catalogVersion, itemId)
@@ -47,6 +50,12 @@ export function CollectionScreen() {
   );
   const latestName =
     latest && localRewardName(latest.catalogId, latest.catalogVersion, latest.itemId);
+  const kind =
+    selection && selection.childId === hub.childId
+      ? selection.kind
+      : latestName && latest?.itemId.startsWith("local_piece_")
+        ? "puzzle_piece"
+        : "sticker";
   const unknown =
     hub.inventory?.items.filter(
       (item) => !localRewardName(item.catalogId, item.catalogVersion, item.itemId)
@@ -86,14 +95,14 @@ export function CollectionScreen() {
           size="lg"
           selected={kind === "sticker"}
           variant={kind === "sticker" ? "primary" : "plain"}
-          onPress={() => setKind("sticker")}
+          onPress={() => setSelection({ childId: hub.childId, kind: "sticker" })}
         />
         <KidButton
           label="Tranh ghép"
           size="lg"
           selected={kind === "puzzle_piece"}
           variant={kind === "puzzle_piece" ? "primary" : "plain"}
-          onPress={() => setKind("puzzle_piece")}
+          onPress={() => setSelection({ childId: hub.childId, kind: "puzzle_piece" })}
         />
       </View>
       {hub.inventoryLoading ? <AppText>Đang mở bộ sưu tập…</AppText> : null}

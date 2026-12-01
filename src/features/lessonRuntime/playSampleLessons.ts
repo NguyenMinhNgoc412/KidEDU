@@ -104,7 +104,7 @@ export const playSampleLessons: PlaySample[] = [
     response: "Ghép hình cùng đồ vật theo lời mời",
     preparation:
       "Mời con kéo hình vào hình cùng đồ vật. Thả đúng hình sẽ ở lại; thả sai hình về chỗ cũ.",
-    context: "Thử lại cơ hội giao tiếp với người thân và đồ thật khi phù hợp.",
+    context: "Khi dọn đồ chơi, đưa con một quả bóng rồi nhờ con tìm quả bóng giống nó.",
     search: "pairs",
     scenario: "request",
     presentation: {

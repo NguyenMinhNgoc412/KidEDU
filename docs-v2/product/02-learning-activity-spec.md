@@ -1,5 +1,7 @@
 # Learning Activity Specification
 
+Quyết định owner 2026-12-01 cho Tập nói: khi tạm dừng giữa phần học, phụ huynh có thể kết thúc sớm để nhận xét. Giữ bằng chứng của các bài đã hoàn tất. Các bài còn lại ở trạng thái chưa quan sát. Phiên mới ưu tiên nhận xét các bài đã thực hiện trước, giữ thứ tự tương đối trong mỗi nhóm. Việc để bài lại không điều chỉnh độ khó.
+
 > C50 target update 2026-11-05 — PRD-GAME-001..004/PRD-PROG-005 thay mọi mô tả game review và một bộ năm từ dùng cho mọi trò. Tập nói giữ parent observation cuối phiên; game không có review, chỉ completion/one reward theo PRD-REWARD-001. Các đoạn C36–C49 dưới đây là lịch sử cho đến khi C50 cutover, không phải acceptance hiện tại.
 
 | Thuộc tính | Giá trị                                                             |

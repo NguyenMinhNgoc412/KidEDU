@@ -84,6 +84,8 @@ Plan computation chạy client; server chỉ lưu input, selected content versio
 
 ## 7. Daily plan composition
 
+Buổi hôm nay hiển thị mục tiêu của bài mở đầu, việc người lớn có thể làm cùng con và một hành động chính. Khi đã có phiên, ưu tiên nhận xét còn dở rồi đến tiếp tục đúng bài. Danh sách mở theo yêu cầu và hiển thị mục tiêu từng bài. Kế hoạch do phụ huynh chọn giữ thứ tự đã lưu. Khi phụ huynh muốn gợi ý, hiển thị lý do trước khi họ áp dụng cho phiên mới.
+
 Một daily plan ưu tiên:
 
 1. một lesson ôn target gần đây cần hỗ trợ;

@@ -230,7 +230,9 @@ export class PracticeService {
               JSON.stringify(previous.course?.lessonIds) ||
             (document.course &&
               previous.course &&
-              (document.course.attempts.length < previous.course.attempts.length ||
+              ((previous.course.attempts.length === previous.course.lessonIds.length &&
+                document.course.reviewOrder !== previous.course.reviewOrder) ||
+                document.course.attempts.length < previous.course.attempts.length ||
                 document.course.reviewIndex < previous.course.reviewIndex ||
                 JSON.stringify(
                   document.course.attempts.slice(0, previous.course.attempts.length)

@@ -181,17 +181,23 @@ export function prepareSampleLesson(
 }
 
 type SampleLesson = (typeof sampleLessons)[number];
+export function sampleParentAction(sample: SampleLesson) {
+  if ("activityType" in sample || "presentation" in sample) return sample.preparation;
+  if (sample.goal === "request")
+    return `Đặt ${sample.object} trong tầm nhìn, chờ con bày tỏ điều muốn rồi đáp lại con.`;
+  return sample.goal === "command"
+    ? `Chuẩn bị đồ vật thật. Nói một lần: “${sample.response}”. Chờ con thực hiện; không làm thay.`
+    : sample.goal === "choice"
+      ? "Đưa hai đồ chơi ra để con lựa chọn. Chờ lời nói hoặc cử chỉ và đưa đúng món con chọn."
+      : "Mời con chơi một lần, rồi chờ. Nếu con từ chối, đáp lại và dừng; không cố tạo phản ứng từ chối.";
+}
 function prepareGuidedLesson(sample: SampleLesson, development: boolean) {
   const goalId = `fixture_goal_${sample.goal}`;
   const targetId = `${sample.id}_target`;
   const command = sample.goal === "command";
   const twoSteps = sample.id === "fixture_lesson_two_steps";
   const choice = sample.goal === "choice";
-  const parentAction = command
-    ? `Chuẩn bị đồ vật thật. Nói một lần: “${sample.response}”. Chờ con thực hiện; không làm thay.`
-    : choice
-      ? "Đưa hai đồ chơi ra để con lựa chọn. Chờ lời nói hoặc cử chỉ và đưa đúng món con chọn."
-      : "Mời con chơi một lần, rồi chờ. Nếu con từ chối, đáp lại và dừng; không cố tạo phản ứng từ chối.";
+  const parentAction = sampleParentAction(sample);
   const independent = command
     ? "Con thực hiện đủ yêu cầu theo đúng thứ tự sau một lần nghe, không cần nhắc lại hoặc làm mẫu."
     : choice

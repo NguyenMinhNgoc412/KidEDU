@@ -75,6 +75,11 @@ export function DailyGamesHubScreen() {
               variant="plain"
               onPress={() => router.push("/daily-reward")}
             />
+            <KidButton
+              label="Mở bộ sưu tập"
+              size="lg"
+              onPress={() => router.replace("/collection")}
+            />
           </>
         ) : hub.status?.canStart && localFixtureEnabled() ? (
           <>

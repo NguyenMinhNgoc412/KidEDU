@@ -1,6 +1,7 @@
 import { useRouter } from "expo-router";
 import { ChartNoAxesColumn, Image, Layers3, Settings, UserRound } from "lucide-react-native";
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { View } from "react-native";
 
 import { AppText } from "@/components/AppText";
@@ -10,6 +11,8 @@ import { KidButton } from "@/components/KidButton";
 import { Screen } from "@/components/Screen";
 import { SectionHeader } from "@/components/SectionHeader";
 import { localFixtureEnabled } from "@/features/lessonRuntime/fixtureBoundary";
+import { useAuth } from "@/features/auth/AuthProvider";
+import { useLessonRuntimeRepository } from "@/features/lessonRuntime/LessonRuntimeProvider";
 import { learningGoals } from "@/features/lessonRuntime/lessonCatalog";
 import { useLessonSelection } from "@/features/lessonRuntime/useLessonSelection";
 import { ParentMenuRow } from "@/features/parent/ParentMenuRow";
@@ -25,6 +28,14 @@ export default function ParentHomeScreen() {
   const childId = dashboard.selected?.id;
   const selection = useLessonSelection(childId);
   const fixture = localFixtureEnabled();
+  const { session } = useAuth();
+  const { repository } = useLessonRuntimeRepository();
+  const localHistory = useQuery({
+    queryKey: ["lesson-runtime-history", session?.accountId, childId],
+    enabled: fixture && Boolean(session && childId && repository),
+    queryFn: () => repository!.history(childId!)
+  });
+  const pending = localHistory.data?.some((item) => item.syncState === "pending");
   const lesson =
     fixture && childId && !selection.loading && !selection.error ? selection.lesson : null;
   const latest = dashboard.observations.find((item) => !item.supersededById);
@@ -128,19 +139,28 @@ export default function ParentHomeScreen() {
           </>
         )}
       </Card>
+      {childId && !dashboard.loading && !dashboard.error ? (
+        <Card variant="subtle">
+          <AppText variant="labelStrong">Ghi nhận gần nhất</AppText>
+          <AppText>
+            {latest ? observationSummary(latest) : "Chưa có ghi nhận cho hồ sơ này."}
+          </AppText>
+          {latest ? (
+            <AppText variant="caption" color="muted">
+              Do phụ huynh ghi nhận
+            </AppText>
+          ) : null}
+          {pending ? (
+            <AppText variant="caption">Có ghi nhận trên máy đang chờ đồng bộ.</AppText>
+          ) : null}
+        </Card>
+      ) : null}
       <Card padding="none" variant="input" style={{ overflow: "hidden" }}>
         {childId ? (
           <>
             <ParentMenuRow
               icon={ChartNoAxesColumn}
               label="Tiến độ của con"
-              detail={
-                latest
-                  ? observationSummary(latest)
-                  : dashboard.loading
-                    ? undefined
-                    : "Xem các lần luyện cùng con"
-              }
               onPress={() => router.push("/parent/observations")}
             />
             <ParentMenuRow

@@ -62,6 +62,7 @@ async function run() {
   fs.mkdirSync(artifacts, { recursive: true });
   try {
     for (const width of [320, 390, 768]) {
+      const lessonIds = ["fixture_lesson_two_steps", "fixture_lesson_put_ball"];
       const existing = await call("GET", `${prefix}/plan`);
       await call("PUT", `${prefix}/plan`, {
         expectedRevision: existing.revision,
@@ -70,6 +71,7 @@ async function run() {
           curriculumVersion: catalog.version,
           goalIds: ["command"],
           selectedLessonId: "fixture_lesson_two_steps",
+          lessonIds,
           deferredLessonIds: []
         }
       });
@@ -105,16 +107,16 @@ async function run() {
           exact: true
         });
         if (await gate.isVisible()) await gate.click({ delay: 2300 });
+        await page.getByRole("button", { name: "Đổi hồ sơ", exact: true }).click();
+        await page.getByRole("button", { name: "Local Practice Test Child", exact: true }).click();
+        await page.getByRole("tab", { name: "Tập nói", exact: true }).click();
+        await page.getByRole("button", { name: "Mở buổi luyện nhiều bài", exact: true }).click();
         await page
-          .getByRole("button", { name: "Xem hồ sơ Local Practice Test Child", exact: true })
-          .click();
-        await page.getByRole("tab", { name: "Cùng luyện", exact: true }).click();
-        await page
-          .getByText(`Một phiên · ${catalog.lessons.length} bài học`, { exact: true })
+          .getByRole("button", { name: `Xem ${lessonIds.length} bài trong buổi`, exact: true })
           .waitFor();
         await capture("hub");
-        await page.getByRole("button", { name: /^(Chuẩn bị|Tiếp tục) buổi luyện$/ }).click();
-        await page.getByText("Học hết phiên rồi mới nhận xét", { exact: true }).waitFor();
+        await page.getByRole("button", { name: "Chuẩn bị cùng con" }).click();
+        await page.getByText("Khi con muốn dừng", { exact: true }).waitFor();
         await capture("preparation");
         await page
           .getByRole("button", { name: "Vào buổi cùng luyện", exact: true })
@@ -123,9 +125,9 @@ async function run() {
           .getByRole("button", { name: /^(Bắt đầu cùng con|Tiếp tục bài đã lưu)$/ })
           .click({ timeout: 60000 });
         inActivity = true;
-        for (let index = 0; index < catalog.lessons.length; index++) {
+        for (let index = 0; index < lessonIds.length; index++) {
           await page
-            .getByText(`Phần học · Bài ${index + 1}/${catalog.lessons.length}`, { exact: true })
+            .getByText(`Phần học · Bài ${index + 1}/${lessonIds.length}`, { exact: true })
             .waitFor();
           assert.equal(
             await page.getByText(/^Nhận xét bài \d+\//).count(),
@@ -148,9 +150,9 @@ async function run() {
         await page
           .getByRole("button", { name: "Nhấn giữ để ghi nhận", exact: true })
           .click({ delay: 2300 });
-        for (let index = 0; index < catalog.lessons.length; index++) {
+        for (let index = 0; index < lessonIds.length; index++) {
           await page
-            .getByText(`Nhận xét bài ${index + 1}/${catalog.lessons.length}`, { exact: true })
+            .getByText(`Nhận xét bài ${index + 1}/${lessonIds.length}`, { exact: true })
             .waitFor();
           await page
             .getByRole("radio", {
@@ -162,7 +164,7 @@ async function run() {
           await page
             .getByRole("button", {
               name:
-                index === catalog.lessons.length - 1
+                index === lessonIds.length - 1
                   ? "Lưu nhận xét · Hoàn tất phiên"
                   : "Lưu nhận xét · Bài tiếp theo",
               exact: true
@@ -178,22 +180,22 @@ async function run() {
         await page.getByText("Quan sát đã được đồng bộ.", { exact: true }).waitFor();
         const remote = (await call("GET", `${prefix}/checkpoints`)).checkpoints.find(
           (item) =>
-            item.document.course?.lessonIds.length === catalog.lessons.length &&
+            item.document.course?.lessonIds.length === lessonIds.length &&
             item.document.phase === "finished"
         );
         assert(remote, "No finished multi-lesson checkpoint");
         const observations = (
           await call("GET", `/children/${child.id}/observations`)
         ).observations.filter((item) => item.sessionId === remote.sessionId);
-        assert.equal(observations.length, catalog.lessons.length);
+        assert.equal(observations.length, lessonIds.length);
         assert.equal(observations.filter((item) => item.result === "supported").length, 1);
         assert.equal(
           observations.filter((item) => item.result === "not_observed").length,
-          catalog.lessons.length - 1
+          lessonIds.length - 1
         );
         results.push({
           width,
-          lessons: catalog.lessons.length,
+          lessons: lessonIds.length,
           reviewOnlyAfterLearning: true,
           oneReviewPerLesson: true,
           realBackend: true,

@@ -72,6 +72,7 @@ export function LessonSessionScreen() {
   const [handoffAuthorized, setHandoffAuthorized] = useState(false);
   const [result, setResult] = useState<ObservationResult | null>(null);
   const [mediaError, setMediaError] = useState(false);
+  const [showGuidance, setShowGuidance] = useState(false);
   const [artworkError, setArtworkError] = useState(false);
   const [dismissedGameGuides, setDismissedGameGuides] = useState<string[]>([]);
   const { width } = useWindowDimensions();
@@ -84,6 +85,7 @@ export function LessonSessionScreen() {
       setHandoffAuthorized(false);
     setResult(null);
     setMediaError(false);
+    setShowGuidance(false);
     setArtworkError(false);
   }, [runtime.session?.index, runtime.session?.course?.reviewIndex]);
   const router = useRouter();
@@ -470,19 +472,29 @@ export function LessonSessionScreen() {
               {phase === "overview" ? (
                 <>
                   <AppText variant="labelStrong">{learningGoals[lesson.goal].title}</AppText>
-                  <AppText>{session!.prepared.lesson.parentPurpose}</AppText>
                   <AppText>{session!.prepared.activities[0]!.transfer.preparation}</AppText>
-                  <AppText color="muted">
-                    Cùng luyện rồi thử trong sinh hoạt. Có thể dừng hoặc để lúc khác khi con chưa
-                    sẵn sàng.
-                  </AppText>
+                  <KidButton
+                    variant="plain"
+                    label={showGuidance ? "Thu gọn hướng dẫn" : "Xem thêm hướng dẫn"}
+                    expanded={showGuidance}
+                    onPress={() => setShowGuidance((open) => !open)}
+                  />
+                  {showGuidance ? (
+                    <AppText color="muted">{session!.prepared.lesson.parentPurpose}</AppText>
+                  ) : null}
                 </>
               ) : phase === "waiting" ? (
                 <AppText>{activity!.promptLadder[session!.promptLevel]!.parentCue}</AppText>
               ) : guidance ? (
                 <>
                   <AppText>{guidance.instruction}</AppText>
-                  <AppText color="muted">{guidance.consequence}</AppText>
+                  <KidButton
+                    variant="plain"
+                    label={showGuidance ? "Thu gọn hướng dẫn" : "Xem thêm hướng dẫn"}
+                    expanded={showGuidance}
+                    onPress={() => setShowGuidance((open) => !open)}
+                  />
+                  {showGuidance ? <AppText color="muted">{guidance.consequence}</AppText> : null}
                 </>
               ) : null}
             </Card>
@@ -550,6 +562,20 @@ export function LessonSessionScreen() {
               />
             </>
           ) : null}
+          {session?.course &&
+            (session.resumePhase === "presenting" || session.resumePhase === "waiting") && (
+              <>
+                <AppText color="muted">
+                  Có thể kết thúc buổi tại đây. Các bài còn lại sẽ được đánh dấu chưa quan sát.
+                </AppText>
+                <KidButton
+                  label="Kết thúc phần học và nhận xét"
+                  variant="secondary"
+                  disabled={runtime.busy}
+                  onPress={() => void runtime.apply({ type: "end_learning" })}
+                />
+              </>
+            )}
           {activity?.presentation &&
           (session?.resumePhase === "presenting" || session?.resumePhase === "waiting") ? (
             <>
@@ -605,7 +631,9 @@ export function LessonSessionScreen() {
             <Card variant="subtle">
               <AppText variant="cardTitle">{lesson.title}</AppText>
               <AppText>
-                {session.deferred ? "Bài đã bỏ qua" : `Đã học · Đã thử lại ${session.repeats} lần`}
+                {session.deferred
+                  ? "Chưa thử hoặc chưa quan sát"
+                  : `Đã học · Đã thử lại ${session.repeats} lần`}
               </AppText>
               <AppText>{activity.parentInstruction}</AppText>
             </Card>
